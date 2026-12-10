@@ -18,95 +18,101 @@ export const hero = {
   now: "Going deeper on AI and building agentic projects.",
 };
 
-export const experience = [
+type Job = {
+  company: string;
+  role: string;
+  period: string;
+  group: "Engineering" | "Programs" | "Teaching";
+  points: string[];
+  // phrases inside points that should render as links
+  links?: Record<string, string>;
+  tech?: string[];
+};
+
+export const experience: Job[] = [
   {
     company: "SwiftControl Systems",
     role: "Software Engineer",
-    period: "Nov 2022 - Present",
+    period: "Nov 2022 – Present",
+    group: "Engineering",
     points: [
-      "Led backend development of a core scheduling service in Go and PostgreSQL on Docker and Kubernetes, achieving 96% uptime for 300+ staff and 5,800+ students.",
-      "Collaborated with 5+ engineers in a cross-functional Scrum environment on a Kubernetes-based deployment platform, contributing to the policy-based authorization system.",
-      "Maintaining Resin: testing and fixing a Go/GraphQL architecture graph exposed to AI coding agents over MCP, with an Angular and Cytoscape.js front end.",
+      "Led backend work on the core scheduling service (Go, PostgreSQL, Docker, Kubernetes), used by 300+ staff and 5,800+ students at 96% uptime.",
+      "Worked on the policy-based authorization system for a Kubernetes deployment platform, on a Scrum team of 5+ engineers.",
+      "Test and fix swiftctl-graph, a Go and GraphQL architecture graph that AI coding agents query over MCP, with an Angular and Cytoscape.js front end.",
     ],
+    links: { "swiftctl-graph": "https://graph.swiftctl.com/welcome" },
     tech: ["Go", "PostgreSQL", "GraphQL", "Kubernetes", "Angular", "MCP"],
   },
   {
     company: "Clearwater Analytics",
     role: "Software Development Engineer Intern",
-    period: "Jun 2026 - Aug 2026",
+    period: "Jun – Aug 2026",
+    group: "Engineering",
     points: [
-      "Built a full-stack agentic AI monitoring system end-to-end, replacing manual triage across several data sources.",
-      "Integrated MCP servers and Claude to automate root-cause analysis on data ingestion failures, interpreting OpenSearch logs and Dynatrace metrics.",
-      "Built backend services in Kotlin with Quarkus, adding Caffeine caching and correlating failure signals across a mix of SQL and NoSQL stores handling large-scale datasets.",
-      "Automated root-cause identification and fix suggestions with Claude, then deployed the service to EKS with CI/CD automation via CloudBees and ArgoCD.",
+      "Built an agentic monitoring system end to end that replaced manual triage of data-ingestion failures across several data sources.",
+      "Connected Claude to OpenSearch logs and Dynatrace metrics through MCP servers, so it finds the root cause of a failed ingestion and suggests a fix.",
+      "Wrote the backend in Kotlin and Quarkus with Caffeine caching, correlating failure signals across SQL and NoSQL stores.",
+      "Deployed the service to EKS, with CI/CD through CloudBees and ArgoCD.",
     ],
-    tech: [
-      "Kotlin",
-      "Quarkus",
-      "Claude",
-      "MCP",
-      "OpenSearch",
-      "Dynatrace",
-      "EKS",
-      "CloudBees",
-      "ArgoCD",
-    ],
-  },
-  {
-    company: "CodePath",
-    role: "AI301 Student",
-    period: "Jun 2026 - Aug 2026",
-    points: [
-      "Contributed to real open-source projects using Claude Code through hands-on experience in AI-assisted development workflows, focused on modern, AI-powered software engineering practices.",
-    ],
-    tech: ["Claude Code", "Open Source", "Git"],
+    tech: ["Kotlin", "Quarkus", "Claude", "MCP", "OpenSearch", "Dynatrace", "EKS", "CloudBees", "ArgoCD"],
   },
   {
     company: "IntelHawk",
     role: "Software Developer",
-    period: "Jan 2026 - Mar 2026",
+    period: "Jan – Mar 2026",
+    group: "Engineering",
     points: [
-      "Built an alert system on Next.js API routes and MongoDB that monitors social media posts against user-defined keywords and notifies users via NodeMailer SMTP and QStash.",
-      "Developed a reporting system enabling users to generate target profile reports surfacing summary findings, top matching posts with source links, timestamps, and risk scores, with deduplication across alert cycles.",
+      "Built keyword alerts on Next.js API routes and MongoDB: the system watches social media posts for terms a user picks and notifies them through NodeMailer (SMTP) and QStash.",
+      "Built target-profile reports with summary findings, the top matching posts with source links, timestamps, and risk scores, deduplicated across alert cycles.",
     ],
     tech: ["Next.js", "MongoDB", "NodeMailer", "QStash"],
   },
   {
-    company: "BASTA",
-    role: "Software Engineering Mentee",
-    period: "Oct 2025 - Dec 2025",
-    points: [
-      "Selected as one of 250 students from 2,100+ applicants for a 10-week mentorship with a Google Software Engineer, focused on data structures, algorithms, and technical interviews.",
-    ],
-    tech: ["Data Structures", "Algorithms", "Systems Design"],
-  },
-  {
     company: "EV Buddy",
     role: "Web Development Intern",
-    period: "Aug 2025 - Oct 2025",
+    period: "Aug – Oct 2025",
+    group: "Engineering",
     points: [
-      "Developed evbuddy.net using React, implementing a responsive, user-friendly interface that improved accessibility.",
+      "Built the evbuddy.net front end in React, with a responsive layout and accessibility fixes.",
     ],
+    links: { "evbuddy.net": "https://evbuddy.net" },
     tech: ["React", "JavaScript", "CSS"],
   },
   {
-    company: "Stony Brook University",
-    role: "Teaching Assistant",
-    period: "Jan 2025 - May 2025",
+    company: "CodePath",
+    role: "AI301 Student",
+    period: "Jun – Aug 2026",
+    group: "Programs",
     points: [
-      "Led interactive computer science lab sessions for an intro Java course, guiding groups of 15-20 students through programming exercises.",
+      "Contributed to open-source projects with Claude Code in a course on AI-assisted development.",
     ],
-    tech: ["Java", "Teaching"],
+  },
+  {
+    company: "BASTA",
+    role: "Software Engineering Mentee",
+    period: "Oct – Dec 2025",
+    group: "Programs",
+    points: [
+      "One of 250 students picked from 2,100+ applicants for a 10-week mentorship with a Google software engineer, covering data structures, algorithms, and technical interviews.",
+    ],
+  },
+  {
+    company: "Stony Brook University",
+    role: "Teaching Assistant, Intro to Java",
+    period: "Jan – May 2025",
+    group: "Teaching",
+    points: [
+      "Ran lab sections, walking groups of 15–20 students through programming exercises.",
+    ],
   },
   {
     company: "Potter Home Education Center",
     role: "Teacher",
-    period: "Jul 2023 - Aug 2023",
+    period: "Jul – Aug 2023",
+    group: "Teaching",
     points: [
-      "Taught students entering 5th and 6th grade Common Core and STEM subjects.",
-      "Worked in unison with a supervisor and another teacher to facilitate learning.",
+      "Taught Common Core and STEM subjects to students entering 5th and 6th grade, alongside a supervisor and a co-teacher.",
     ],
-    tech: ["Common Core", "STEM"],
   },
 ];
 

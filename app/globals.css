@@ -96,3 +96,23 @@
     }
   }
 }
+
+/* printing the experience page should give a plain, one-column resume:
+   light colors whatever the theme, no backgrounds */
+@media print {
+  :root,
+  .dark {
+    --ground: 255 255 255;
+    --panel: 255 255 255;
+    --line: rgba(0, 0, 0, 0.15);
+    --ink: 17 17 17;
+    --ink-mid: 51 51 51;
+    --ink-dim: 102 102 102;
+    --amber: 17 17 17;
+  }
+
+  html body {
+    background: none !important;
+    font-size: 10pt;
+  }
+}
