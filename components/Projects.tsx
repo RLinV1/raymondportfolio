@@ -1,43 +1,70 @@
 import { projects, minorProjects } from "@/data";
 import { Section } from "./Section";
-import { TextLink } from "./TextLink";
+import { TechIcon } from "./TechIcon";
 
 export function Projects() {
   return (
-    <>
-      <Section id="projects" label="2026">
-        <ol className="flex flex-col gap-10">
-          {projects.map((project) => (
-            <li key={project.title}>
-              <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
-                <h3 className="text-[17px] font-semibold text-ink">{project.title}</h3>
-                <p className="text-sm text-ink-dim sm:shrink-0">
-                  <TextLink href={project.link}>Code</TextLink>
+    <Section id="projects" label="Projects">
+      <ul>
+        {projects.map((project) => (
+          <li key={project.title} className="border-b border-line first:border-t">
+            <a
+              href={project.link}
+              target="_blank"
+              rel="noreferrer"
+              className="group -mx-4 block px-4 py-8 transition-colors hover:bg-panel/60"
+            >
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="text-lg font-medium text-ink transition-colors group-hover:text-amber">
+                  {project.title}
+                  <span
+                    aria-hidden
+                    className="ml-2 inline-block text-sm text-ink-dim transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-amber"
+                  >
+                    ↗
+                  </span>
+                </h3>
+                <p className="shrink-0 font-mono text-[13px] text-amber [font-variant-numeric:tabular-nums]">
+                  {project.year}
                 </p>
               </div>
-              <p className="mt-2 max-w-[38rem] text-[15px] leading-[1.65] text-ink-mid">
+              <p className="mt-3 max-w-[44rem] text-[15px] leading-relaxed text-ink-mid">
                 {project.description}
               </p>
-              <p className="mt-3 text-[13px] leading-relaxed text-ink-dim">
-                {project.tech.join(", ")}
-              </p>
-            </li>
-          ))}
-        </ol>
-      </Section>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {project.tech.map((t) => (
+                  <li
+                    key={t}
+                    className="inline-flex items-center gap-1.5 rounded border border-line bg-panel/60 px-2.5 py-1 font-mono text-[12px] text-ink-dim"
+                  >
+                    <TechIcon name={t} className="text-[14px] text-ink-mid" />
+                    {t}
+                  </li>
+                ))}
+              </ul>
+            </a>
+          </li>
+        ))}
+      </ul>
 
-      <Section id="earlier" label="Earlier">
-        <ul className="flex flex-col gap-2 text-[15px] leading-[1.65] text-ink-mid">
+      <div className="mt-10">
+        <p className="mb-3 font-mono text-[13px] text-ink-dim">Earlier work</p>
+        <ul className="flex flex-col gap-1.5">
           {minorProjects.map((project) => (
-            <li key={project.title}>
-              <TextLink href={project.link} className="text-ink">
+            <li key={project.title} className="text-[15px] text-ink-mid">
+              <a
+                href={project.link}
+                target="_blank"
+                rel="noreferrer"
+                className="text-cobalt underline decoration-cobalt/40 underline-offset-4 transition-colors hover:text-amber hover:decoration-amber"
+              >
                 {project.title}
-              </TextLink>
-              <span className="text-ink-dim">: {project.description}</span>
+              </a>
+              <span className="text-ink-dim"> · {project.description}</span>
             </li>
           ))}
         </ul>
-      </Section>
-    </>
+      </div>
+    </Section>
   );
 }
