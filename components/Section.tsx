@@ -1,5 +1,5 @@
-import { Reveal } from "./Reveal";
-
+// A page section in the same two-column layout as the resume: a short label
+// in a narrow left column, content on the right. Stacks on small screens.
 export function Section({
   id,
   label,
@@ -10,14 +10,15 @@ export function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="scroll-mt-20 border-t border-line py-16 sm:py-20">
-      <Reveal>
-        <h2 className="mb-10 flex items-center gap-3 font-mono text-[13px] uppercase tracking-[0.2em] text-ink-dim">
-          <span aria-hidden className="h-px w-5 bg-amber" />
-          {label}
-        </h2>
-        {children}
-      </Reveal>
+    <section
+      id={id}
+      aria-labelledby={`${id}-label`}
+      className="scroll-mt-20 grid gap-6 border-t border-line py-12 sm:grid-cols-[9rem_1fr] sm:gap-10 sm:py-16"
+    >
+      <h2 id={`${id}-label`} className="text-sm font-medium text-ink sm:pt-[3px]">
+        {label}
+      </h2>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
