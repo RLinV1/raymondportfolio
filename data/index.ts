@@ -1,6 +1,6 @@
 export const navItems = [
-  { name: "experience", link: "/experience" },
-  { name: "projects", link: "/projects" },
+  { name: "Experience", link: "/experience" },
+  { name: "Projects", link: "/projects" },
 ];
 
 export const socials = [
@@ -10,12 +10,12 @@ export const socials = [
 ];
 
 export const hero = {
-  eyebrow: "Software Engineer · New York",
   name: "Raymond Lin",
-  lede: "I build full-stack systems and AI developer tooling, from backend services and cloud infrastructure to agentic pipelines.",
-  bio: "Computer Science Honors student at Stony Brook University. I work across the stack, with a focus on distributed backends, Kubernetes-based platforms, and LLM-driven automation.",
-  status: "SDE Intern @ Clearwater Analytics",
-  now: "Going deeper on AI and building agentic projects.",
+  tagline: "Software engineer in New York. Computer Science Honors at Stony Brook University.",
+  intro: [
+    "Since 2022 I've worked on backend services at SwiftControl Systems, including the scheduling service used by 300+ staff and 5,800+ students and the authorization system for a Kubernetes deployment platform.",
+    "In summer 2026 I interned at Clearwater Analytics, where I built an agentic monitoring system that connects Claude to OpenSearch logs and Dynatrace metrics to find why a data ingestion failed and suggest a fix.",
+  ],
 };
 
 type Job = {
@@ -123,6 +123,8 @@ type Project = {
   tech: string[];
   link: string;
   repo?: string;
+  // shorter description for the home page
+  summary?: string;
 };
 
 export const projects: Project[] = [
@@ -159,6 +161,8 @@ export const building: Project[] = [
     description:
       "AI financial-advisor assistant that answers plain-English stock and portfolio questions by driving Claude over a 22-tool MCP server, fusing live market data, recent news, and a RAG knowledge library. Includes a portfolio analytics engine and a stress-test scenario lab, with a FastAPI backend pushing alerts over WebSocket to React, deployed on AWS via GitHub Actions.",
     tech: ["Python", "MCP", "RAG", "FastAPI", "WebSocket", "React", "AWS"],
+    summary:
+      "An AI financial-advisor assistant. Claude answers plain-English stock and portfolio questions through a 22-tool MCP server that pulls live market data, recent news, and a RAG knowledge library.",
     link: "https://plutustrading.tech",
     repo: "https://github.com/RLinV1/Plutus",
   },
@@ -168,6 +172,8 @@ export const building: Project[] = [
     description:
       "An AI context layer for software architecture: a structured knowledge graph that exposes your system to coding agents (Claude Code, Cursor) over MCP, giving them dependency-aware reasoning and instant change-impact analysis. Built on Go, GraphQL, and PostgreSQL with an interactive Angular and Cytoscape.js graph UI.",
     tech: ["Go", "GraphQL", "PostgreSQL", "MCP", "Angular"],
+    summary:
+      "A knowledge graph of a system's architecture that coding agents (Claude Code, Cursor) query over MCP to trace dependencies and see what a change would affect. Go, GraphQL, and PostgreSQL, with an Angular and Cytoscape.js graph UI.",
     link: "https://graph.swiftctl.com/welcome",
   },
 ];
@@ -188,12 +194,10 @@ export const minorProjects = [
 export const stack = [
   {
     label: "Languages",
-    hue: "amber",
     items: ["Java", "Python", "TypeScript", "JavaScript", "Go", "Kotlin", "C", "SQL", "Bash"],
   },
   {
     label: "Frameworks",
-    hue: "cobalt",
     items: [
       "React",
       "Next.js",
@@ -208,7 +212,6 @@ export const stack = [
   },
   {
     label: "Infrastructure",
-    hue: "sage",
     items: [
       "AWS",
       "Docker",
