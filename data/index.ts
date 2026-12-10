@@ -163,12 +163,12 @@ export const building: Project[] = [
     repo: "https://github.com/RLinV1/Plutus",
   },
   {
-    title: "Resin",
+    title: "swiftctl-graph",
     year: "2026",
     description:
       "An AI context layer for software architecture: a structured knowledge graph that exposes your system to coding agents (Claude Code, Cursor) over MCP, giving them dependency-aware reasoning and instant change-impact analysis. Built on Go, GraphQL, and PostgreSQL with an interactive Angular and Cytoscape.js graph UI.",
     tech: ["Go", "GraphQL", "PostgreSQL", "MCP", "Angular"],
-    link: "https://resin.swiftctl.com/",
+    link: "https://graph.swiftctl.com/welcome",
   },
 ];
 
