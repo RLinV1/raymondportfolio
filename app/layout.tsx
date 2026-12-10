@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
@@ -10,10 +10,16 @@ const sans = Inter({
   variable: "--font-sans",
 });
 
+const mono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+});
+
 export const metadata: Metadata = {
   title: "Raymond Lin | Software Engineer",
   description:
-    "Raymond Lin is a software engineer in New York and a Computer Science Honors student at Stony Brook University.",
+    "Software engineer building full-stack systems and AI developer tooling. CS Honors @ Stony Brook University.",
 };
 
 export default function RootLayout({
@@ -24,7 +30,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={sans.variable}
+      className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <body className="bg-ground font-sans text-ink-mid antialiased">
