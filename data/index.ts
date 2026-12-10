@@ -26,7 +26,7 @@ export const experience = [
     points: [
       "Led backend development of a core scheduling service in Go and PostgreSQL on Docker and Kubernetes, achieving 96% uptime for 300+ staff and 5,800+ students.",
       "Collaborated with 5+ engineers in a cross-functional Scrum environment on a Kubernetes-based deployment platform, contributing to the policy-based authorization system.",
-      "Maintaining Resin: testing and fixing a Go/GraphQL architecture graph exposed to AI coding agents over MCP, with an Angular and Cytoscape.js front end.",
+      "Maintaining swiftctl-graph: testing and fixing a Go/GraphQL architecture graph exposed to AI coding agents over MCP, with an Angular and Cytoscape.js front end.",
     ],
     tech: ["Go", "PostgreSQL", "GraphQL", "Kubernetes", "Angular", "MCP"],
   },
@@ -157,12 +157,12 @@ export const building: Project[] = [
     repo: "https://github.com/RLinV1/Plutus",
   },
   {
-    title: "Resin",
+    title: "swiftctl-graph",
     year: "2026",
     description:
       "An AI context layer for software architecture: a structured knowledge graph that exposes your system to coding agents (Claude Code, Cursor) over MCP, giving them dependency-aware reasoning and instant change-impact analysis. Built on Go, GraphQL, and PostgreSQL with an interactive Angular and Cytoscape.js graph UI.",
     tech: ["Go", "GraphQL", "PostgreSQL", "MCP", "Angular"],
-    link: "https://resin.swiftctl.com/",
+    link: "https://graph.swiftctl.com/welcome",
   },
 ];
 
