@@ -1,2 +1,11 @@
 node_modules
-.next/
+.next
+
+# local env files and secrets
+.env
+.env*.local
+*.pem
+
+# misc
+.vercel
+*.tsbuildinfo
