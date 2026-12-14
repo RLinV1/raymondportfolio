@@ -76,7 +76,13 @@
     content: "";
   }
 
-  html:not(.dark) .lake-backdrop,
+  html:not(.dark) .lake-backdrop {
+    --lake-image: url("/art/open-plains.webp");
+    --lake-shade:
+      linear-gradient(90deg, rgb(var(--ground) / 0.54), rgb(var(--ground) / 0.36) 35%, transparent 62%),
+      linear-gradient(180deg, rgb(var(--ground) / 0.22), transparent 28%, transparent 70%, rgb(var(--ground)));
+  }
+
   body:not(:has(.lake-hero)) .lake-backdrop {
     opacity: 0.29;
   }
@@ -145,6 +151,15 @@
     --ripple-y: 193;
     --ripple-delay: -5.5s;
     --ripple-duration: 7.2s;
+  }
+
+  html:not(.dark) .lake-mote {
+    background: #fff4ca;
+    box-shadow: 0 0 5px 1px #ffe3a87a;
+  }
+
+  html:not(.dark) .lake-ripple {
+    display: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -234,13 +249,6 @@
   .lake-hero-copy {
     width: min(46vw, 30rem);
     margin-top: 1.35rem;
-  }
-
-  .lake-status {
-    font-size: 0.875rem;
-    color: rgb(var(--ink-mid));
-    margin-top: auto;
-    padding-top: 1rem;
   }
 
   .soft-divider {
@@ -470,10 +478,6 @@
       animation: interior-enter 400ms cubic-bezier(0.23, 1, 0.32, 1) 80ms both;
     }
 
-    .project-slide[aria-hidden="false"] .project-card-copy {
-      animation: interior-enter 260ms cubic-bezier(0.23, 1, 0.32, 1) both;
-    }
-
     @supports (animation-timeline: view()) {
       .project-grid-card {
         animation: interior-enter linear both;
@@ -529,6 +533,12 @@
       --lake-anchor: 0.62;
       --lake-shade:
         linear-gradient(180deg, rgb(var(--ground) / 0.92), rgb(var(--ground) / 0.6) 29%, transparent 49%, transparent 84%, rgb(var(--ground)));
+    }
+
+    html:not(.dark) .lake-backdrop {
+      --lake-image: url("/art/open-plains-mobile.webp");
+      --lake-shade:
+        linear-gradient(180deg, rgb(var(--ground) / 0.56), rgb(var(--ground) / 0.3) 29%, transparent 49%, transparent 78%, rgb(var(--ground)));
     }
 
     .lake-hero {

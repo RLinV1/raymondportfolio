@@ -5,7 +5,7 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import type { PortfolioProject } from "@/data";
 import { ProjectCardContent } from "./ProjectCard";
 
-const slideDuration = 8_000;
+const slideDuration = 4_000;
 
 type ProjectCarouselProps = {
   label: string;
@@ -52,17 +52,16 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
     };
   }, []);
 
-  const goTo = useCallback((index: number, instant = false) => {
+  const goTo = useCallback((index: number) => {
     const track = viewport.current;
     if (!track) return;
 
     const target = Math.min(lastIndex, Math.max(0, index));
     if (target === (requestedIndex.current ?? activeIndex)) return;
 
-    const scrollInstantly = instant || reduceMotion;
-    requestedIndex.current = scrollInstantly ? undefined : target;
-    track.scrollTo({ left: track.clientWidth * target, behavior: scrollInstantly ? "auto" : "smooth" });
-    if (scrollInstantly) setActiveIndex(target);
+    requestedIndex.current = reduceMotion ? undefined : target;
+    track.scrollTo({ left: track.clientWidth * target, behavior: reduceMotion ? "auto" : "smooth" });
+    if (reduceMotion) setActiveIndex(target);
   }, [activeIndex, lastIndex, reduceMotion]);
 
   useEffect(() => {
@@ -70,7 +69,7 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
 
     const timer = setTimeout(() => {
       const next = activeIndex === lastIndex ? 0 : activeIndex + 1;
-      goTo(next, next === 0);
+      goTo(next);
     }, slideDuration);
     return () => clearTimeout(timer);
   }, [activeIndex, goTo, lastIndex, rotating]);

@@ -14,7 +14,6 @@ export const hero = {
   name: "Raymond Lin",
   lede: "I build full-stack software and AI developer tools.",
   bio: "Computer Science Honors student at Stony Brook University.",
-  now: "Currently building HireLoop and HireCode.",
 };
 
 type Job = {
@@ -82,6 +81,7 @@ export const experience: Job[] = [
     group: "Programs",
     points: [
       "One of 250 students picked from 2,100+ applicants for a 10-week mentorship with a Google software engineer, covering data structures, algorithms, and technical interviews.",
+      "Currently mentored by a Bloomberg software engineer.",
     ],
   },
   {

@@ -40,11 +40,6 @@ export function Hero() {
           ))}
         </ul>
       </div>
-      <p className="lake-status">
-        <Link href="#now-building" className="underline decoration-line underline-offset-4 hover:text-ink">
-          {hero.now}
-        </Link>
-      </p>
     </section>
   );
 }
