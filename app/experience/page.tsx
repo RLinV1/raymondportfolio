@@ -16,11 +16,12 @@ export default function ExperiencePage() {
       <div className="print:hidden">
         <Nav />
       </div>
-      <main className="mx-auto max-w-page px-6 pt-28 sm:pt-32 print:max-w-none print:px-0 print:pt-0">
+      <main className="mx-auto max-w-[64rem] px-6 pt-28 sm:pt-32 print:max-w-none print:px-0 print:pt-0">
         <header className="pb-12 sm:grid sm:grid-cols-[9rem_1fr] sm:gap-10 sm:pb-16 print:block print:pb-6">
           <div aria-hidden className="hidden sm:block print:hidden" />
           <div>
-            <h1 className="text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
+            <p className="eyebrow flex items-center gap-3 print:hidden"><span className="sigil" aria-hidden />Raymond Lin</p>
+            <h1 className="display mt-4 text-6xl leading-none text-ink sm:text-7xl print:mt-0 print:text-3xl">
               <span className="print:hidden">Experience</span>
               <span className="hidden print:inline">Raymond Lin</span>
             </h1>

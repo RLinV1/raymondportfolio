@@ -125,6 +125,15 @@ type Project = {
   repo?: string;
 };
 
+const plutus: Project = {
+  title: "Plutus",
+  year: "2026",
+  description:
+    "Research stocks in plain English, analyze your portfolio, and stress-test it against market scenarios.",
+  tech: ["Python", "MCP", "RAG", "FastAPI", "WebSocket", "React", "AWS"],
+  link: "https://github.com/RLinV1/Plutus",
+};
+
 export const projects: Project[] = [
   {
     title: "Flow",
@@ -134,14 +143,7 @@ export const projects: Project[] = [
     tech: ["Python", "FastAPI", "Claude API", "React", "PostgreSQL", "Docker"],
     link: "https://github.com/RLinV1/Flow-Agentic",
   },
-  {
-    title: "Plutus",
-    year: "2026",
-    description:
-      "AI financial-advisor assistant that answers plain-English stock and portfolio questions by driving Claude over a 22-tool MCP server, fusing live market data, recent news, and a RAG knowledge library. Includes a portfolio analytics engine and a stress-test scenario lab, with a FastAPI backend pushing alerts over WebSocket to React, deployed on AWS via GitHub Actions.",
-    tech: ["Python", "MCP", "RAG", "FastAPI", "WebSocket", "React", "AWS"],
-    link: "https://github.com/RLinV1/Plutus",
-  },
+  plutus,
   {
     title: "Discord Messaging Platform",
     year: "2026",
@@ -154,19 +156,15 @@ export const projects: Project[] = [
 
 export const building: Project[] = [
   {
-    title: "Plutus",
-    year: "2026",
-    description:
-      "AI financial-advisor assistant that answers plain-English stock and portfolio questions by driving Claude over a 22-tool MCP server, fusing live market data, recent news, and a RAG knowledge library. Includes a portfolio analytics engine and a stress-test scenario lab, with a FastAPI backend pushing alerts over WebSocket to React, deployed on AWS via GitHub Actions.",
-    tech: ["Python", "MCP", "RAG", "FastAPI", "WebSocket", "React", "AWS"],
+    ...plutus,
     link: "https://plutustrading.tech",
-    repo: "https://github.com/RLinV1/Plutus",
+    repo: plutus.link,
   },
   {
     title: "swiftctl-graph",
     year: "2026",
     description:
-      "An AI context layer for software architecture: a structured knowledge graph that exposes your system to coding agents (Claude Code, Cursor) over MCP, giving them dependency-aware reasoning and instant change-impact analysis. Built on Go, GraphQL, and PostgreSQL with an interactive Angular and Cytoscape.js graph UI.",
+      "Maps repositories, APIs, and databases into an architecture graph that AI coding agents can query over MCP.",
     tech: ["Go", "GraphQL", "PostgreSQL", "MCP", "Angular"],
     link: "https://graph.swiftctl.com/welcome",
   },

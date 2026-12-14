@@ -17,13 +17,13 @@ const hueChip: Record<string, string> = {
 export function Stack() {
   return (
     <Section id="stack" label="Stack">
-      <div className="flex flex-col gap-10">
+      <div className="grid gap-4 md:grid-cols-3">
         {stack.map((group) => (
-          <div key={group.label}>
-            <h3 className="mb-4 flex items-center gap-2.5 font-mono text-[13px] text-ink-dim">
+          <div key={group.label} className="stack-card border border-line bg-panel/90 p-6">
+            <h3 className="display mb-4 flex items-center gap-3 text-2xl text-ink">
               <span
                 aria-hidden
-                className={`h-1.5 w-1.5 rounded-full ${hueDot[group.hue]}`}
+                className={`sigil ${hueDot[group.hue]}`}
               />
               {group.label}
             </h3>

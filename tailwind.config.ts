@@ -27,7 +27,7 @@ const config = {
         mono: ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       maxWidth: {
-        page: "64rem",
+        page: "74rem",
       },
     },
   },
