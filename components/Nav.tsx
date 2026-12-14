@@ -4,7 +4,7 @@ import { ThemeToggle } from "./ThemeToggle";
 
 export function Nav() {
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ground/70 backdrop-blur-md print:hidden">
+    <header className="site-header fixed inset-x-0 top-0 z-50 backdrop-blur-md print:hidden">
       <nav aria-label="Main navigation" className="mx-auto flex h-16 max-w-page items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
@@ -18,7 +18,7 @@ export function Nav() {
             <li key={item.name}>
               <Link
                 href={item.link}
-                className="font-mono text-[11px] capitalize text-ink-mid transition-colors hover:text-amber sm:text-[13px]"
+                className="text-xs capitalize text-ink-mid transition-colors hover:text-amber sm:text-sm"
               >
                 {item.name}
               </Link>

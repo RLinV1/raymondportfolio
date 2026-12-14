@@ -17,9 +17,9 @@ const hueChip: Record<string, string> = {
 export function Stack() {
   return (
     <Section id="stack" label="Stack">
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         {stack.map((group) => (
-          <div key={group.label} className="stack-card border border-line bg-panel/90 p-6">
+          <div key={group.label} className="stack-card p-5 sm:p-6">
             <h3 className="display mb-4 flex items-center gap-3 text-2xl text-ink">
               <span
                 aria-hidden
@@ -31,7 +31,7 @@ export function Stack() {
               {group.items.map((item) => (
                 <li
                   key={item}
-                  className={`inline-flex items-center gap-1.5 rounded border border-line bg-panel/60 px-3 py-1.5 font-mono text-[13px] text-ink-mid transition-colors ${hueChip[group.hue]}`}
+                  className={`tech-chip inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[13px] text-ink-mid transition-colors ${hueChip[group.hue]}`}
                 >
                   <TechIcon name={item} className="text-[15px]" />
                   {item}

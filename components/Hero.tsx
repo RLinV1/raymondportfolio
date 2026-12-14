@@ -6,7 +6,7 @@ export function Hero() {
     <section className="lake-hero" aria-labelledby="hero-title">
       <div className="lake-hero-heading">
         <p className="eyebrow">{hero.eyebrow}</p>
-        <h1 id="hero-title" className="display mt-4 text-[clamp(3.4rem,8vw,7rem)] leading-[0.95] text-ink">
+        <h1 id="hero-title" className="display mt-4 text-[clamp(2.4rem,6.7vw,5.9rem)] leading-none text-ink">
           {hero.name}
         </h1>
       </div>
@@ -32,7 +32,7 @@ export function Hero() {
                 href={s.link}
                 target={s.link.startsWith("http") ? "_blank" : undefined}
                 rel="noreferrer"
-                className="font-mono text-xs text-ink-mid underline-offset-4 transition-colors hover:text-amber hover:underline"
+                className="text-sm text-ink-mid underline-offset-4 transition-colors hover:text-amber hover:underline"
               >
                 {s.name}
               </a>
@@ -40,10 +40,11 @@ export function Hero() {
           ))}
         </ul>
       </div>
-      <div className="lake-status">
-        <p>{hero.status}</p>
-        <p>{hero.now}</p>
-      </div>
+      <p className="lake-status">
+        <Link href="#now-building" className="underline decoration-line underline-offset-4 hover:text-ink">
+          {hero.now}
+        </Link>
+      </p>
     </section>
   );
 }

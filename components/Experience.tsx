@@ -28,7 +28,7 @@ function withLinks(text: string, links?: Record<string, string>) {
 
 function Entry({ job }: { job: Job }) {
   return (
-    <li className="relative break-inside-avoid border-l border-line pl-5 before:absolute before:-left-[4px] before:top-2 before:h-[7px] before:w-[7px] before:rotate-45 before:bg-sage print:border-0 print:pl-0 print:before:hidden">
+    <li className="experience-entry relative break-inside-avoid p-5 print:p-0">
       <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-6">
         <h3 className="text-[17px] font-semibold text-ink">{job.company}</h3>
         <p className="text-sm text-ink-dim [font-variant-numeric:tabular-nums] sm:shrink-0">

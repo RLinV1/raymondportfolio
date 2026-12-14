@@ -1,11 +1,14 @@
 import Image from "next/image";
 
-// Temporary illustrated covers until project screenshots are available.
 const covers: Record<string, string> = {
+  HireLoop: "/art/hireloop.webp",
+  HireCode: "/art/hirecode.webp",
   Flow: "/art/flow.webp",
   Plutus: "/art/plutus.webp",
   "Discord Messaging Platform": "/art/discord.webp",
   "swiftctl-graph": "/art/graph.webp",
+  "Survive the Infected": "/infected.png",
+  "World's Hardest Game Clone": "/hardestGame.png",
 };
 
 export function Artwork({ project }: { project: string }) {
@@ -13,13 +16,14 @@ export function Artwork({ project }: { project: string }) {
   if (!src) return null;
 
   return (
-    <Image
-      src={src}
-      alt=""
-      width={1120}
-      height={560}
-      unoptimized
-      className="artwork"
-    />
+    <div className="project-artwork">
+      <Image
+        src={src}
+        alt=""
+        fill
+        unoptimized
+        className="object-contain"
+      />
+    </div>
   );
 }

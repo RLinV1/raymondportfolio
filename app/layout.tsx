@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, IBM_Plex_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono, Space_Grotesk } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/react";
@@ -9,6 +9,12 @@ import { LakeBackdrop } from "@/components/LakeBackdrop";
 const sans = Inter({
   subsets: ["latin"],
   variable: "--font-sans",
+});
+
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  weight: "600",
+  variable: "--font-display",
 });
 
 const mono = IBM_Plex_Mono({
@@ -31,7 +37,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${sans.variable} ${mono.variable}`}
+      className={`${sans.variable} ${mono.variable} ${display.variable}`}
       suppressHydrationWarning
     >
       <body className="bg-ground font-sans text-ink-mid antialiased">

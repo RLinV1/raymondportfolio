@@ -12,10 +12,9 @@ export const socials = [
 export const hero = {
   eyebrow: "Software Engineer · New York",
   name: "Raymond Lin",
-  lede: "I build full-stack systems and AI developer tooling, from backend services and cloud infrastructure to agentic pipelines.",
-  bio: "Computer Science Honors student at Stony Brook University. I work across the stack, with a focus on distributed backends, Kubernetes-based platforms, and LLM-driven automation.",
-  status: "SDE Intern @ Clearwater Analytics",
-  now: "Going deeper on AI and building agentic projects.",
+  lede: "I build full-stack software and AI developer tools.",
+  bio: "Computer Science Honors student at Stony Brook University.",
+  now: "Currently building HireLoop and HireCode.",
 };
 
 type Job = {
@@ -116,70 +115,98 @@ export const experience: Job[] = [
   },
 ];
 
-type Project = {
+export type PortfolioProject = {
   title: string;
-  year: string;
+  year?: string;
   description: string;
-  tech: string[];
-  link: string;
-  repo?: string;
+  tech?: string[];
+  links: { href: string; label: string; ariaLabel?: string }[];
 };
 
-const plutus: Project = {
-  title: "Plutus",
-  year: "2026",
-  description:
-    "Research stocks in plain English, analyze your portfolio, and stress-test it against market scenarios.",
-  tech: ["Python", "MCP", "RAG", "FastAPI", "WebSocket", "React", "AWS"],
-  link: "https://github.com/RLinV1/Plutus",
-};
-
-export const projects: Project[] = [
+export const building: PortfolioProject[] = [
   {
-    title: "Flow",
+    title: "HireLoop",
     year: "2026",
     description:
-      "Multi-agent SDLC platform where users compose their own agent pipelines: chained Claude agents turn a Jira ticket into reviewed, tested code and an OWASP Top 10-mapped security report, streaming every agent's output live over SSE. Built and tested through a GitHub Actions CI/CD pipeline.",
-    tech: ["Python", "FastAPI", "Claude API", "React", "PostgreSQL", "Docker"],
-    link: "https://github.com/RLinV1/Flow-Agentic",
+      "An MIT-licensed, open-source toolkit for finding jobs, tailoring résumés, and tracking applications.",
+    tech: ["Next.js", "FastAPI", "Supabase", "Docker"],
+    links: [{ label: "HireLoop on GitHub", href: "https://github.com/RLinV1/HireLoop" }],
   },
-  plutus,
   {
-    title: "Discord Messaging Platform",
+    title: "HireCode",
     year: "2026",
     description:
-      "Cloud microservices chat platform built by a 4-person team, deployed across 14 instances behind Nginx, serving 5,700+ users at a peak of 331 msg/s with p95 under 1s delivery. Runs on Cassandra, Redis pub/sub, and OpenSearch, provisioned end-to-end with Ansible.",
-    tech: ["Next.js", "Fastify", "Cassandra", "Redis", "OpenSearch", "Ansible"],
-    link: "https://github.com/PluralV/group9-not-discord",
+      "An MIT-licensed, open-source app for practicing AI-assisted coding interviews in real codebases.",
+    tech: ["Python", "TypeScript", "Java", "Spring Boot"],
+    links: [{ label: "HireCode on GitHub", href: "https://github.com/RLinV1/HireCode" }],
+  },
+  {
+    title: "Plutus",
+    year: "2026",
+    description:
+      "Research stocks in plain English, analyze your portfolio, and stress-test it against market scenarios.",
+    tech: ["Python", "MCP", "RAG", "FastAPI", "WebSocket", "React", "AWS"],
+    links: [{ label: "GitHub", href: "https://github.com/RLinV1/Plutus", ariaLabel: "View Plutus on GitHub" }],
   },
 ];
 
-export const building: Project[] = [
-  {
-    ...plutus,
-    link: "https://plutustrading.tech",
-    repo: plutus.link,
-  },
+export const earlierProjects: PortfolioProject[] = [
   {
     title: "swiftctl-graph",
     year: "2026",
-    description:
-      "Maps repositories, APIs, and databases into an architecture graph that AI coding agents can query over MCP.",
+    description: "Architecture graphs that AI coding tools can query over MCP.",
     tech: ["Go", "GraphQL", "PostgreSQL", "MCP", "Angular"],
-    link: "https://graph.swiftctl.com/welcome",
+    links: [
+      {
+        label: "Live site",
+        href: "https://graph.swiftctl.com/welcome",
+        ariaLabel: "Visit swiftctl-graph live site",
+      },
+    ],
   },
-];
-
-export const minorProjects = [
+  {
+    title: "Flow",
+    year: "2026",
+    description: "AI agents turn Jira tickets into reviewed, tested code.",
+    tech: ["Python", "FastAPI", "Claude API", "React", "PostgreSQL", "Docker"],
+    links: [],
+  },
+  {
+    title: "Discord Messaging Platform",
+    year: "2026",
+    description: "Cloud chat platform that served 5,700+ users.",
+    tech: ["Next.js", "Fastify", "Cassandra", "Redis", "OpenSearch", "Ansible"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/PluralV/group9-not-discord",
+        ariaLabel: "View Discord Messaging Platform on GitHub",
+      },
+    ],
+  },
   {
     title: "Survive the Infected",
     description: "Endless bullet-hell game built with Java and LibGDX.",
-    link: "https://github.com/RLinV1/Survive-the-Infected",
+    tech: ["Java", "LibGDX"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/RLinV1/Survive-the-Infected",
+        ariaLabel: "View Survive the Infected on GitHub",
+      },
+    ],
   },
   {
     title: "World's Hardest Game Clone",
     description: "Java remake of the classic browser game.",
-    link: "https://github.com/RLinV1/World-Hardest-Game-Clone",
+    tech: ["Java"],
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/RLinV1/World-Hardest-Game-Clone",
+        ariaLabel: "View World's Hardest Game Clone on GitHub",
+      },
+    ],
   },
 ];
 
@@ -220,5 +247,10 @@ export const stack = [
       "Firebase",
       "Supabase",
     ],
+  },
+  {
+    label: "AI & Machine Learning",
+    hue: "sage",
+    items: ["Claude Code", "Codex", "MCP Servers", "Prompt Engineering", "Machine Learning", "NLP", "RAG"],
   },
 ];
