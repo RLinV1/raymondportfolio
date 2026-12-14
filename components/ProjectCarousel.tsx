@@ -22,11 +22,10 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
   const [reduceMotion, setReduceMotion] = useState(false);
   const [inView, setInView] = useState(false);
   const [documentVisible, setDocumentVisible] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [touching, setTouching] = useState(false);
   const lastIndex = projects.length - 1;
-  const rotating = autoPlay && !reduceMotion && inView && documentVisible && !hovered && !focused && !touching && lastIndex > 0;
+  const rotating = autoPlay && !reduceMotion && inView && documentVisible && !focused && !touching && lastIndex > 0;
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
@@ -112,8 +111,6 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
       role="group"
       aria-roledescription="carousel"
       aria-label={label}
-      onPointerEnter={event => { if (event.pointerType === "mouse") setHovered(true); }}
-      onPointerLeave={event => { if (event.pointerType === "mouse") setHovered(false); }}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);

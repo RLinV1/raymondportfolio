@@ -67,17 +67,6 @@ export const experience: Job[] = [
     tech: ["Next.js", "MongoDB", "NodeMailer", "QStash"],
   },
   {
-    company: "EV Buddy",
-    role: "Web Development Intern",
-    period: "Aug – Oct 2025",
-    group: "Engineering",
-    points: [
-      "Built the evbuddy.net front end in React, with a responsive layout and accessibility fixes.",
-    ],
-    links: { "evbuddy.net": "https://evbuddy.net" },
-    tech: ["React", "JavaScript", "CSS"],
-  },
-  {
     company: "CodePath",
     role: "AI301 Student",
     period: "Jun – Aug 2026",
