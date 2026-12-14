@@ -5,7 +5,11 @@ import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import type { PortfolioProject } from "@/data";
 import { ProjectCardContent } from "./ProjectCard";
 
-const slideDuration = 4_000;
+const slideDuration = 2_000;
+
+function visibleSlideIndex(track: HTMLDivElement, lastIndex: number) {
+  return Math.min(lastIndex, Math.max(0, Math.round(track.scrollLeft / track.clientWidth)));
+}
 
 type ProjectCarouselProps = {
   label: string;
@@ -22,10 +26,11 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
   const [reduceMotion, setReduceMotion] = useState(false);
   const [inView, setInView] = useState(false);
   const [documentVisible, setDocumentVisible] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [touching, setTouching] = useState(false);
   const lastIndex = projects.length - 1;
-  const rotating = autoPlay && !reduceMotion && inView && documentVisible && !focused && !touching && lastIndex > 0;
+  const rotating = autoPlay && !reduceMotion && inView && documentVisible && !hovered && !focused && !touching && lastIndex > 0;
 
   useEffect(() => () => clearTimeout(settleTimer.current), []);
 
@@ -54,25 +59,28 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
 
   const goTo = useCallback((index: number) => {
     const track = viewport.current;
-    if (!track) return;
+    if (!track?.clientWidth) return;
 
     const target = Math.min(lastIndex, Math.max(0, index));
-    if (target === (requestedIndex.current ?? activeIndex)) return;
+    if (target === (requestedIndex.current ?? visibleSlideIndex(track, lastIndex))) return;
 
     requestedIndex.current = reduceMotion ? undefined : target;
     track.scrollTo({ left: track.clientWidth * target, behavior: reduceMotion ? "auto" : "smooth" });
     if (reduceMotion) setActiveIndex(target);
-  }, [activeIndex, lastIndex, reduceMotion]);
+  }, [lastIndex, reduceMotion]);
 
   useEffect(() => {
     if (!rotating) return;
 
-    const timer = setTimeout(() => {
-      const next = activeIndex === lastIndex ? 0 : activeIndex + 1;
-      goTo(next);
+    const timer = setInterval(() => {
+      const track = viewport.current;
+      if (!track?.clientWidth) return;
+
+      const current = requestedIndex.current ?? visibleSlideIndex(track, lastIndex);
+      goTo(current === lastIndex ? 0 : current + 1);
     }, slideDuration);
-    return () => clearTimeout(timer);
-  }, [activeIndex, goTo, lastIndex, rotating]);
+    return () => clearInterval(timer);
+  }, [goTo, lastIndex, rotating]);
 
   function settleOnVisibleSlide() {
     clearTimeout(settleTimer.current);
@@ -81,7 +89,7 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
       if (!track?.clientWidth) return;
 
       requestedIndex.current = undefined;
-      setActiveIndex(Math.min(lastIndex, Math.max(0, Math.round(track.scrollLeft / track.clientWidth))));
+      setActiveIndex(visibleSlideIndex(track, lastIndex));
     }, 120);
   }
 
@@ -110,6 +118,8 @@ export function ProjectCarousel({ label, projects, autoPlay = false, showControl
       role="group"
       aria-roledescription="carousel"
       aria-label={label}
+      onPointerEnter={event => { if (autoPlay && event.pointerType === "mouse") setHovered(true); }}
+      onPointerLeave={event => { if (autoPlay && event.pointerType === "mouse") setHovered(false); }}
       onFocusCapture={() => setFocused(true)}
       onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
