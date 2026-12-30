@@ -242,4 +242,4 @@ export const stack = [
     hue: "sage",
     items: ["Claude Code", "Codex", "MCP Servers", "Prompt Engineering", "Machine Learning", "NLP", "RAG"],
   },
-];
+] as const;

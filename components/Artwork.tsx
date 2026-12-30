@@ -1,4 +1,12 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
+import dynamic from "next/dynamic";
+import { FiMaximize2 } from "react-icons/fi";
+import { Model } from "./Model";
+
+const ProjectDesktop = dynamic(() => import("./ProjectDesktop"), { ssr: false });
 
 const covers: Record<string, string> = {
   HireLoop: "/art/hireloop.webp",
@@ -11,19 +19,21 @@ const covers: Record<string, string> = {
   "World's Hardest Game Clone": "/hardestGame.png",
 };
 
-export function Artwork({ project }: { project: string }) {
+export function Artwork({ project, tabIndex }: { project: string; tabIndex?: number }) {
+  const [open, setOpen] = useState(false);
   const src = covers[project];
   if (!src) return null;
 
   return (
-    <div className="project-artwork">
-      <Image
-        src={src}
-        alt=""
-        fill
-        unoptimized
-        className="object-contain"
-      />
+    <div className="project-preview">
+      <button type="button" tabIndex={tabIndex} className="block w-full cursor-zoom-in"
+        aria-label={`Open ${project} preview`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <Model name="laptop">
+          <Image src={src} alt="" fill unoptimized className="object-contain" />
+        </Model>
+        <FiMaximize2 className="absolute bottom-3 right-3 text-ink-mid" aria-hidden size={15} />
+      </button>
+      {open && <ProjectDesktop initial={project} covers={covers} onClose={() => setOpen(false)} />}
     </div>
   );
 }

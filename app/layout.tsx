@@ -40,9 +40,9 @@ export default function RootLayout({
       className={`${sans.variable} ${mono.variable} ${display.variable}`}
       suppressHydrationWarning
     >
-      <body className="bg-ground font-sans text-ink-mid antialiased">
-        <LakeBackdrop />
+      <body id="top" className="bg-ground font-sans text-ink-mid antialiased">
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+          <LakeBackdrop />
           {children}
         </ThemeProvider>
         <Analytics />

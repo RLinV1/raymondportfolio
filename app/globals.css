@@ -64,7 +64,7 @@
     inset: 0 0 auto;
     height: var(--scene-height);
     overflow: hidden;
-    z-index: -1;
+    z-index: 0;
     pointer-events: none;
     image-rendering: pixelated;
   }
@@ -84,6 +84,7 @@
   }
 
   body:not(:has(.lake-hero)) .lake-backdrop {
+    z-index: -1;
     opacity: 0.29;
   }
 
@@ -105,22 +106,6 @@
     width: calc(50 / var(--lake-width) * 100%);
     height: calc(44 / 224 * 100%);
     background: url("/art/cat-idle.webp") 0 0 / 400% 100% no-repeat;
-  }
-
-  .lake-mote {
-    position: absolute;
-    z-index: 1;
-    width: 2px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #f7ffff;
-    box-shadow: 0 0 5px 1px #b6ecff9e, 0 0 12px 3px #8edaff4a;
-    opacity: 0.45;
-  }
-
-  .lake-mote:nth-child(4n) {
-    width: 3px;
-    filter: blur(0.65px);
   }
 
   .lake-ripple {
@@ -153,26 +138,11 @@
     --ripple-duration: 7.2s;
   }
 
-  html:not(.dark) .lake-mote {
-    background: #fff4ca;
-    box-shadow: 0 0 5px 1px #ffe3a87a;
-  }
-
   html:not(.dark) .lake-ripple {
     display: none;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .lake-mote {
-      animation-name: lake-drift;
-      animation-timing-function: linear;
-      animation-iteration-count: infinite;
-    }
-
-    .lake-mote:nth-child(3n) {
-      animation-direction: reverse;
-    }
-
     .lake-cat {
       animation: lake-cat-idle 7.8s steps(1) infinite;
     }
@@ -180,14 +150,6 @@
     .lake-ripple {
       animation: lake-pixel-ripple var(--ripple-duration) steps(1) var(--ripple-delay) infinite;
     }
-  }
-
-  @keyframes lake-drift {
-    0% { transform: translate(-8px, 36px); opacity: 0; }
-    25% { transform: translate(2px, 14px); opacity: 0.65; }
-    54% { transform: translate(8px, -15px); opacity: 0.35; }
-    76% { transform: translate(4px, -37px); opacity: 0.8; }
-    100% { transform: translate(-5px, -63px); opacity: 0; }
   }
 
   @keyframes lake-cat-idle {
@@ -247,8 +209,90 @@
   }
 
   .lake-hero-copy {
+    position: relative;
     width: min(46vw, 30rem);
     margin-top: 1.35rem;
+  }
+
+  .lake-scene {
+    position: absolute;
+    inset: 0 auto 0 calc(-100% * var(--lake-crop-x) / var(--lake-width));
+    width: calc(100% * 448 / var(--lake-width));
+    height: 100%;
+    image-rendering: pixelated;
+  }
+
+  .lake-paused > span, .lake-paused .lake-cat {
+    animation-play-state: paused;
+  }
+
+  .lake-cat button {
+    position: absolute;
+    inset: 0;
+    pointer-events: auto;
+    cursor: pointer;
+    border-radius: 1rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .cat-heart {
+    position: absolute;
+    left: 25%;
+    bottom: 100%;
+    width: 21%;
+    animation: affection 1.25s ease-out both;
+  }
+
+  @keyframes affection {
+    0% { transform: translateY(25%) scale(0.5); opacity: 0; }
+    15%, 55% { opacity: 1; }
+    25% { transform: translateY(-30%) scale(1.1); }
+    100% { transform: translateY(-150%) scale(0.85); opacity: 0; }
+  }
+
+  .lake-hero-heading {
+    position: relative;
+    width: fit-content;
+    pointer-events: none;
+  }
+
+  .lake-hero-heading > * {
+    pointer-events: auto;
+  }
+
+  @media (max-width: 380px) {
+    .lake-hero .action {
+      font-size: 0.875rem;
+      gap: 0.25rem;
+    }
+
+    .lake-hero .eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+    }
+  }
+
+  .hero-word {
+    display: inline-block;
+  }
+
+  .nav-link {
+    position: relative;
+    padding-block: 0.55rem;
+  }
+
+  .nav-link::after {
+    position: absolute;
+    content: "";
+    inset: auto 0 0;
+    height: 1px;
+    background: rgb(var(--sage));
+    transform: scaleX(0);
+    transform-origin: left;
+  }
+
+  .nav-link:is(:hover, :focus-visible, [aria-current])::after {
+    transform: scaleX(1);
   }
 
   .soft-divider {
@@ -395,22 +439,57 @@
   }
 
   .project-artwork {
+    display: block;
     position: relative;
     align-self: start;
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 8 / 5;
     overflow: hidden;
     border-radius: 0.8rem;
-    background: rgb(var(--ground) / 0.62);
+    background:
+      radial-gradient(ellipse 44% 7% at 50% 89%, rgb(2 13 29 / 0.26), transparent),
+      radial-gradient(ellipse at 50% 90%, rgb(var(--sage) / 0.18), transparent 78%),
+      rgb(var(--ground) / 0.62);
   }
 
-  #now-building .project-artwork,
-  .projects-showcase .project-artwork {
-    aspect-ratio: 8 / 5;
+  .pixel-model {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 3.75rem;
+    aspect-ratio: 1;
+    color: rgb(var(--sage));
   }
 
-  .projects-showcase .project-artwork {
+  .pixel-model canvas, .project-artwork canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pixel-model:has(canvas) .sigil, .project-artwork:has(canvas) img {
+    visibility: hidden;
+    position: absolute;
+  }
+
+  .back-top .pixel-model {
+    width: 2.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .experience-group .pixel-model { width: 7.5rem; }
+    .stack-card .pixel-model { width: 5rem; }
+  }
+
+  .project-preview {
+    position: relative;
+    align-self: start;
+  }
+
+  .projects-showcase .project-preview {
     margin: -0.375rem -0.375rem 0;
   }
+
+  body:has(dialog[open]) { overflow: hidden; }
 
   .project-card-links {
     margin-top: 0.75rem;
@@ -470,6 +549,56 @@
   }
 
   @media screen and (prefers-reduced-motion: no-preference) {
+    .hero-word, .lake-hero-heading .eyebrow, .lake-hero-copy > * {
+      animation: rise 580ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    }
+
+    .hero-word { animation-delay: 45ms; }
+    .lake-hero-heading h1 > span + span .hero-word { animation-delay: 105ms; }
+    .lake-hero-copy > :nth-child(1) { animation-delay: 135ms; }
+    .lake-hero-copy > :nth-child(2) { animation-delay: 175ms; }
+    .lake-hero-copy > :nth-child(3) { animation-delay: 215ms; }
+    .lake-hero-copy > :nth-child(4) { animation-delay: 255ms; }
+
+    @keyframes rise {
+      from { opacity: 0.55; transform: translateY(13px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .site-header button svg {
+      animation: turn-in 350ms ease-out;
+    }
+
+    @keyframes turn-in {
+      from { transform: rotate(-55deg) scale(0.65); opacity: 0; }
+    }
+
+    .nav-link::after, .action svg, .text-link svg, .sigil,
+    .stack-card li svg, .project-arrow-button svg {
+      transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .site-header a:hover .sigil, .stack-card:hover .sigil {
+      transform: rotate(135deg) scale(1.15);
+    }
+
+    .action:is(:hover, :focus-visible) svg, .text-link:hover svg,
+    .project-arrow-next:hover:not([aria-disabled="true"]) svg {
+      transform: translateX(4px);
+    }
+
+    .project-card-links .text-link:hover svg { transform: translate(2px, -2px); }
+    .project-arrow-previous:hover:not([aria-disabled="true"]) svg { transform: translateX(-4px); }
+    .stack-card li:hover svg { transform: translateY(-2px) rotate(-9deg) scale(1.15); }
+    .experience-entry::before {
+      transition: border-radius 240ms, rotate 300ms;
+    }
+
+    .experience-entry:is(:hover, :focus-within)::before {
+      border-radius: 1px;
+      rotate: 45deg;
+    }
+
     .interior-heading {
       animation: interior-enter 340ms cubic-bezier(0.23, 1, 0.32, 1) both;
     }
@@ -479,7 +608,7 @@
     }
 
     @supports (animation-timeline: view()) {
-      .project-grid-card {
+      .project-grid-card, .stack-card, .soft-divider h2, #now-building .project-carousel-track {
         animation: interior-enter linear both;
         animation-timeline: view();
         animation-range: entry 0% entry 60%;
@@ -553,21 +682,20 @@
       width: 100%;
       margin-top: 0;
     }
-
-    .lake-mote:nth-child(even) {
-      display: none;
-    }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .cat-heart { animation: heart-fade 1s both; }
+  @keyframes heart-fade { 80% { opacity: 1; } 100% { opacity: 0; } }
+
   html {
     scroll-behavior: auto;
   }
 }
 
 @media print {
-  .lake-backdrop {
+  .lake-backdrop, .pixel-model, .back-top {
     display: none;
   }
 

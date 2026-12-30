@@ -1,4 +1,5 @@
 import { experience } from "@/data";
+import { Model } from "./Model";
 
 type Job = (typeof experience)[number];
 
@@ -62,12 +63,13 @@ export function Experience() {
           <section
             key={group}
             aria-labelledby={`exp-${group}`}
-            className="grid gap-6 sm:grid-cols-[9rem_1fr] sm:gap-10 print:block"
+            className="experience-group grid gap-6 sm:grid-cols-[9rem_1fr] sm:gap-10 print:block"
           >
             <h2
               id={`exp-${group}`}
-              className="text-sm font-medium text-ink sm:pt-[3px] print:mb-4 print:border-b print:border-line print:pb-1 print:uppercase print:tracking-wide"
+              className="display flex items-center gap-2 self-start text-xl text-ink sm:sticky sm:top-24 sm:flex-col print:static print:mb-4 print:block print:border-b print:border-line print:pb-1 print:text-sm print:uppercase print:tracking-wide"
             >
+              <Model name={group} />
               {group}
             </h2>
             <ol className="flex flex-col gap-10 print:gap-5">

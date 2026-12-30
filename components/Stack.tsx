@@ -1,12 +1,7 @@
+import { Model } from "./Model";
 import { stack } from "@/data";
 import { Section } from "./Section";
 import { TechIcon } from "./TechIcon";
-
-const hueDot: Record<string, string> = {
-  amber: "bg-amber",
-  cobalt: "bg-cobalt",
-  sage: "bg-sage",
-};
 
 const hueChip: Record<string, string> = {
   amber: "hover:border-amber/50 hover:text-amber",
@@ -21,10 +16,7 @@ export function Stack() {
         {stack.map((group) => (
           <div key={group.label} className="stack-card p-5 sm:p-6">
             <h3 className="display mb-4 flex items-center gap-3 text-2xl text-ink">
-              <span
-                aria-hidden
-                className={`sigil ${hueDot[group.hue]}`}
-              />
+              <Model name={group.label} />
               {group.label}
             </h3>
             <ul className="flex flex-wrap gap-2">

@@ -6,7 +6,7 @@ import { TechIcon } from "./TechIcon";
 export function ProjectCardContent({ project, linkTabIndex }: { project: PortfolioProject; linkTabIndex?: number }) {
   return (
     <>
-      <Artwork project={project.title} />
+      <Artwork project={project.title} tabIndex={linkTabIndex} />
       <div className="project-card-copy flex min-w-0 flex-col">
         <div className="flex items-start justify-between gap-3">
           <h3 className="display text-2xl leading-tight text-ink sm:text-3xl">{project.title}</h3>

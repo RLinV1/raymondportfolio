@@ -1,12 +1,16 @@
 import { socials } from "@/data";
+import { Model } from "./Model";
 
 export function Footer() {
   return (
     <footer className="soft-divider">
-      <div className="flex flex-col items-start justify-between gap-3 py-6 sm:flex-row sm:items-center">
+      <div className="flex flex-wrap items-center justify-between gap-3 py-6">
         <p className="font-mono text-[13px] text-ink-dim">
           © 2026 Raymond Lin
         </p>
+        <a className="back-top inline-flex items-center gap-1 text-sm text-ink-mid hover:text-ink" href="#top">
+          <Model name="lantern" /> Back to top
+        </a>
         <ul className="flex gap-6">
           {socials.map((s) => (
             <li key={s.name}>
