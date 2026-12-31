@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight, FiX } from "react-icons/fi";
 import type { Interest } from "./models";
 import type { courtScene } from "./courtScene";
-import { InterestLab, labs } from "./InterestLab";
+import { isLab, type Display } from "./labState";
+import { InterestLab } from "./InterestLab";
 import { spots } from "./courtLayout";
 
 const interests: { name: Interest; title: string; label: string; copy: string }[] = [
@@ -18,7 +19,7 @@ const interests: { name: Interest; title: string; label: string; copy: string }[
     name: "Network",
     title: "Machine learning",
     label: "ML",
-    copy: "I’m curious about how machines learn from examples. Draw a digit and watch a small neural network turn 64 pixels into ten scores. The brightest nodes are the most active.",
+    copy: "I’m curious about how machines learn from examples. Draw a digit on the left grid and watch a small neural network turn 64 pixels into ten scores. The brightest nodes are the most active.",
   },
   {
     name: "Languages",
@@ -30,7 +31,7 @@ const interests: { name: Interest; title: string; label: string; copy: string }[
     name: "Database",
     title: "Data-intensive applications",
     label: "Data",
-    copy: "I’m interested in how data-intensive apps spread records across servers. With consistent hashing, each record goes to the next shard clockwise. Add a shard and see which records move.",
+    copy: "I’m interested in how data-intensive apps spread records across servers. With consistent hashing, each record goes to the next shard clockwise. Watch the gold packets move when you add a shard.",
   },
   {
     name: "DDIA",
@@ -140,8 +141,16 @@ export function Interests() {
   const scene = useRef<ReturnType<typeof courtScene>>();
   const current = index === null ? null : interests[index];
   const name = current?.name ?? null;
-  const lab = name && name in labs ? (name as keyof typeof labs) : null;
-  const action = name === "Basketball" ? "Shoot" : name === "Badminton" ? "Hit shuttle" : "Spin model";
+  const lab = isLab(name) ? name : null;
+  const [display, show] = useState<Display>();
+  const action =
+    name === "Basketball"
+      ? "Shoot"
+      : name === "Badminton"
+        ? "Hit shuttle"
+        : lab === "AI & Machine Learning"
+          ? "Greet robot"
+          : "Replay animation";
   useEffect(() => {
     let disposed = false;
     import("./courtScene")
@@ -159,6 +168,9 @@ export function Interests() {
   useEffect(() => {
     scene.current?.select(name);
   }, [name, ready]);
+  useEffect(() => {
+    if (display) scene.current?.update(display);
+  }, [display, ready]);
   useEffect(() => {
     scene.current?.hover(hover);
   }, [hover]);
@@ -283,7 +295,7 @@ export function Interests() {
               />
             )}
           </div>
-          {lab && <InterestLab key={lab} name={lab} spin={() => scene.current?.act()} />}
+          {lab && <InterestLab key={lab} name={lab} show={show} fallback={ready === false} />}
           {current && !lab && ready && (
             <>
               {name !== "Basketball" && (

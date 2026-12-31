@@ -1,7 +1,6 @@
 import {
   AmbientLight,
   BoxGeometry,
-  Color,
   DirectionalLight,
   Group,
   InstancedMesh,
@@ -14,6 +13,10 @@ import {
   WebGLRenderer,
 } from "three";
 import { makeModel, type Interest } from "./models";
+import { computer, robot } from "./deskObjects";
+import { network, shards } from "./dataObjects";
+import { type Exhibit } from "./techParts";
+import { isLab, type Lab, type Display } from "./labState";
 import { spots } from "./courtLayout";
 
 import { basket, racket, courtGames } from "./courtGames";
@@ -33,25 +36,16 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   scene.add(rim);
   const games = courtGames(report);
   scene.add(games.group);
-  const ring = new Mesh(
-    new RingGeometry(8.7, 8.85, 64),
-    new MeshBasicMaterial({ color: 0xa7eaff, transparent: true, opacity: 0.65 }),
-  );
-  ring.rotation.x = -1.32;
-  ring.position.y = -9.5;
-  scene.add(ring);
-  const orbit = new Group();
-  for (let i = 0; i < 12; i++) {
-    const angle = (i * Math.PI) / 6;
-    const dot = new Mesh(
-      new BoxGeometry(0.38, 0.38, 0.38),
-      new MeshBasicMaterial({ color: new Color(i % 3 === 0 ? 0xffbe77 : 0xb6edff) }),
-    );
-    dot.position.set(12 * Math.cos(angle), 2.3 * Math.sin(angle), 12 * Math.sin(angle));
-    orbit.add(dot);
-  }
-  orbit.rotation.z = 0.3;
-  scene.add(orbit);
+  const factories = {
+    Languages: computer,
+    Network: network,
+    Database: shards,
+    "AI & Machine Learning": robot,
+  };
+  const exhibits = new Map<Lab, Exhibit>();
+  let active: Exhibit | undefined;
+  let start = 0;
+  renderer.setSize(840, 560, false);
   const models = new Map<Interest, Group>();
   const workspace = new Group();
   scene.add(workspace);
@@ -113,14 +107,24 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   function select(next: Interest | null) {
     if (model) model.visible = false;
     workspace.visible = !next;
-    // The technology models sit in a small header while their demo is open.
-    const compact = !!next && next !== "Basketball" && next !== "Badminton";
-    const width = compact ? 240 : 840;
-    renderer.setSize(width, (width * 2) / 3, false);
+    if (active) active.group.visible = false;
+    active = undefined;
     hover = null;
     games.reset(next);
     if (!next) {
-      orbit.visible = ring.visible = false;
+      draw(0);
+      return;
+    }
+    if (isLab(next)) {
+      active = exhibits.get(next);
+      if (!active) {
+        active = factories[next]();
+        scene.add(active.group);
+        exhibits.set(next, active);
+      }
+      active.group.visible = true;
+      target = rotation = 0;
+      start = performance.now();
       draw(0);
       return;
     }
@@ -132,7 +136,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
     }
     model = models.get(name)!;
     model.visible = true;
-    orbit.visible = ring.visible = !games.group.visible;
+
     spin = 0;
     rotation = reduced.matches ? -0.36 : -1.14;
     target = -0.36;
@@ -142,7 +146,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   function act() {
     if (workspace.visible) return;
     if (games.group.visible) games.act();
-    else spin += Math.PI * 2;
+    else start = performance.now();
     schedule();
   }
   function draw(dt: number) {
@@ -153,7 +157,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
       rotation = target;
       spin = 0;
     } else spin *= Math.exp(-dt * 3);
-    orbit.rotation.y = time * 0.36;
+
     if (workspace.visible) {
       for (const item of props) {
         const { obj, name, y, size } = item;
@@ -167,9 +171,13 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
       bat.position.y = -8 + (hover === "Badminton" ? 0.6 : 0);
     } else if (games.group.visible) {
       games.draw(model, dt);
-    } else {
-      model.position.set(0, reduced.matches ? 0 : Math.sin(time * 1.4) * 0.55, 0);
-      model.rotation.set(0.21, rotation + spin + (reduced.matches ? 0 : Math.sin(time * 0.6) * 0.18), 0);
+    } else if (active) {
+      active.draw(
+        reduced.matches ? 100 : (performance.now() - start) / 1000,
+        reduced.matches ? 0 : time,
+        rotation,
+        reduced.matches,
+      );
     }
     renderer.render(scene, camera);
   }
@@ -179,11 +187,11 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   function loop(now: number) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (now - last < (orbit.visible && spin < 0.01 ? 55 : 32)) return schedule();
+    if (now - last < (active && spin < 0.01 ? 55 : 32)) return schedule();
     const wasPlaying = games.active;
     draw(Math.min(0.05, (now - last) / 1000));
     last = now;
-    if (games.active || (!reduced.matches && (orbit.visible || workspace.visible))) schedule();
+    if (games.active || (!reduced.matches && (active || workspace.visible))) schedule();
     else if (wasPlaying) draw(0);
   }
   const observer = new IntersectionObserver(([entry]) => {
@@ -203,6 +211,14 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
       hover = next;
       schedule();
     },
+    update(event: Display) {
+      if (active) {
+        active.update(event);
+        start = performance.now();
+        active.draw(0, 0, rotation, false);
+        schedule();
+      }
+    },
     act,
     drag: games.begin,
     move(x: number, y: number) {
@@ -218,7 +234,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
       schedule();
     },
     aim(x: number) {
-      target = x * 1.1 - 0.3;
+      target = x;
       if (!reduced.matches) schedule();
     },
     dispose() {

@@ -41,7 +41,7 @@ const gold = 0xffb252,
   white = 0xdfe9ea;
 
 // All the cuboids on a rigid part share one draw call.
-class Blocks {
+export class Blocks {
   private parts: { matrix: Matrix4; color: Color }[] = [];
   add(
     color: number,

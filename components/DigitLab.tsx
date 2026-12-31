@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { pad as surface, type ControlProps } from "./labState";
 import { weights, bias, samples } from "./digits.json";
 
 type Point = [number, number];
@@ -42,116 +43,29 @@ function rasterize(strokes: Point[][]) {
   return input;
 }
 
-function Signals({ input }: { input: number[] }) {
-  const { hidden, output, digit } = infer(input);
-  const [done, setDone] = useState(false);
+function Signals({ input, show }: { input: number[] | null } & ControlProps) {
+  const [digit, setDigit] = useState<number | null>(null);
   useEffect(() => {
+    if (!input) {
+      show({ name: "Network", pixels: [], hidden: [], scores: [], digit: -1 });
+      return;
+    }
+    const { hidden, output, digit } = infer(input);
+    show({ name: "Network", pixels: input, hidden, scores: output, digit });
     const id = setTimeout(
-      () => setDone(true),
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1100,
+      () => setDigit(digit),
+      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200,
     );
     return () => clearTimeout(id);
-  }, []);
-  const peak = Math.max(...hidden, 1);
+  }, [show, input]);
   return (
-    <>
-      <svg
-        className="digit-signals"
-        viewBox="0 0 324 238"
-        aria-label="Pixel grid, hidden units and digit scores"
-        role="img"
-      >
-        <g fontSize="11" textAnchor="middle" fill="#b0c8e0">
-          <text x="44" y="13">
-            Pixels
-          </text>
-          <text x="154" y="13">
-            Hidden
-          </text>
-          <text x="283" y="13">
-            Scores
-          </text>
-        </g>
-        {input.map((v, i) => (
-          <rect
-            key={i}
-            x={5 + (i % 8) * 10}
-            y={89 + Math.floor(i / 8) * 10}
-            width="9"
-            height="9"
-            rx="1"
-            fill="#80f4eb"
-            opacity={0.09 + 0.91 * v}
-          />
-        ))}
-        {hidden.map((v, i) => {
-          const y = 31 + i * 13,
-            strength = v / peak;
-          return (
-            <g key={i}>
-              <line
-                x1="87"
-                y1={94 + (i % 8) * 10}
-                x2="154"
-                y2={y}
-                stroke="#74e9fb"
-                opacity={0.12 + 0.85 * strength}
-                className="signal-in"
-                pathLength="1"
-              />
-              {output.map((_, j) => (
-                <line
-                  key={j}
-                  x1="154"
-                  y1={y}
-                  x2="259"
-                  y2={33 + j * 21.5}
-                  stroke={j === digit ? "#fdc073" : "#89a8ce"}
-                  opacity={j === digit && weights[1][j][i] > 0 ? 0.12 + 0.88 * strength : 0.065}
-                  className="signal-out"
-                  pathLength="1"
-                />
-              ))}
-            </g>
-          );
-        })}
-        {hidden.map((v, i) => (
-          <g key={i}>
-            <circle cx="154" cy={31 + i * 13} r="5" fill="#253956" stroke="#637895" />
-            <circle
-              cx="154"
-              cy={31 + i * 13}
-              r={3 + (v / peak) * 3}
-              fill="#7ffbe0"
-              opacity={v / peak}
-              className="signal-node"
-            />
-          </g>
-        ))}
-        {output.map((v, j) => (
-          <g
-            key={j}
-            transform={"translate(259 " + (33 + j * 21.5) + ")"}
-            fill={done && j === digit ? "#ffd194" : "#b9c9e0"}
-          >
-            <circle r="8.8" fill={done && j === digit ? "#ffb761" : "#293d59"} />
-            <text textAnchor="middle" fontSize="12" y="4" fill={done && j === digit ? "#172438" : "white"}>
-              {j}
-            </text>
-            <text x="16" y="4" fontSize="11">
-              {done ? Math.round(100 * v) + "%" : "…"}
-            </text>
-          </g>
-        ))}
-      </svg>
-      <div className="lab-result" role="status">
-        {done ? "Prediction · " + digit : "Reading pixels…"}
-      </div>
-    </>
+    <p className="lab-result" role="status">
+      {!input ? "Draw a digit on the grid" : digit === null ? "Reading pixels…" : "Prediction · " + digit}
+    </p>
   );
 }
 
-export function DigitLab() {
+export function DigitLab({ show }: ControlProps) {
   const [sample, setSample] = useState(3);
   const [input, setInput] = useState<number[] | null>(samples[3]);
   const [version, setVersion] = useState(0);
@@ -168,42 +82,47 @@ export function DigitLab() {
   }
   return (
     <div className="digit-lab">
-      <div className="digit-layout">
-        <div>
-          <canvas
-            ref={pad}
-            width="180"
-            height="180"
-            aria-label="Draw a digit from zero to nine"
-            onPointerDown={(e) => {
-              if (!e.isPrimary || e.button !== 0) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              strokes.current.push([point(e)]);
-              setInput(null);
-            }}
-            onPointerMove={(e) => {
-              if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-              const ctx = e.currentTarget.getContext("2d")!;
-              const stroke = strokes.current.at(-1)!;
-              const next = point(e);
-              ctx.beginPath();
-              ctx.moveTo(...stroke.at(-1)!);
-              ctx.lineTo(...next);
-              ctx.lineWidth = 12;
-              ctx.lineCap = "round";
-              ctx.strokeStyle = "#96f9ea";
-              ctx.stroke();
-              stroke.push(next);
-            }}
-            onLostPointerCapture={() => {
-              setInput(rasterize(strokes.current));
-              setVersion((v) => v + 1);
-            }}
-          />
-          <p>Draw one digit</p>
-        </div>
-        <div>{input ? <Signals key={version} input={input} /> : <p>Draw on the pad or try a sample.</p>}</div>
+      <div className="lab-surface">
+        <canvas
+          ref={pad}
+          style={{
+            left: ((21 + surface.x - surface.side / 2) / 42) * 100 + "%",
+            top: ((14 - surface.side / 2) / 28) * 100 + "%",
+            width: (surface.side / 42) * 100 + "%",
+          }}
+          width="180"
+          height="180"
+          aria-label="Draw a digit from zero to nine"
+          onPointerDown={(e) => {
+            if (!e.isPrimary || e.button !== 0) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            if (!strokes.current.length) pad.current?.getContext("2d")?.clearRect(0, 0, 180, 180);
+            strokes.current.push([point(e)]);
+            setInput(null);
+          }}
+          onPointerMove={(e) => {
+            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+            const ctx = e.currentTarget.getContext("2d")!;
+            const stroke = strokes.current.at(-1)!;
+            const next = point(e);
+            ctx.beginPath();
+            ctx.moveTo(...stroke.at(-1)!);
+            ctx.lineTo(...next);
+            ctx.lineWidth = 12;
+            ctx.lineCap = "round";
+            ctx.strokeStyle = "#96f9ea";
+            ctx.stroke();
+            stroke.push(next);
+          }}
+          onLostPointerCapture={() => {
+            const pixels = rasterize(strokes.current);
+            if (pixels) pad.current?.getContext("2d")?.clearRect(0, 0, 180, 180);
+            setInput(pixels);
+            setVersion((v) => v + 1);
+          }}
+        />
       </div>
+      <Signals key={version} input={input} show={show} />
       <div className="lab-actions">
         <button onClick={reset}>Clear</button>
         <button

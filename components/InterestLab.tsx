@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { FiSend, FiRotateCcw } from "react-icons/fi";
 import { createGuide, type Answer } from "./portfolioGuide";
+import type { Lab, ControlProps } from "./labState";
 import { DigitLab } from "./DigitLab";
 import { ShardLab } from "./ShardLab";
 
@@ -37,46 +38,16 @@ func main() {
 }`,
 };
 
-function Terminal({ source }: { source: string }) {
-  const [length, setLength] = useState(0);
-  useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setLength(source.length);
-      return;
-    }
-    let index = 0;
-    const timer = window.setInterval(() => {
-      setLength(++index);
-      if (index === source.length) window.clearInterval(timer);
-    }, 31);
-    return () => clearInterval(timer);
-  }, [source]);
-  return (
-    <div className="typing-terminal">
-      <pre aria-hidden>
-        <code>
-          {source
-            .slice(0, length)
-            .split(
-              /(\b(?:class|public|static|void|int|return|def|func|function|package|import|const|print|printf|console|fmt|main)\b|\d+)/,
-            )
-            .map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}
-          <i />
-        </code>
-      </pre>
-      <pre className="sr-only">{source}</pre>
-      <div className="lab-result" role="status">
-        {length >= source.length ? "Output → 6" : "Typing…"}
-      </div>
-    </div>
-  );
-}
-
-function CodeLab() {
+function CodeLab({ show, fallback }: ControlProps & { fallback: boolean }) {
   const [lang, setLang] = useState<keyof typeof programs>("Java");
   const [run, setRun] = useState(0);
+  useEffect(() => show({ name: "Languages", source: programs[lang], language: lang }), [lang, run, show]);
   return (
     <>
+      <pre className={fallback ? "code-fallback" : "sr-only"}>
+        {programs[lang]}
+        {"\nOutput → 6"}
+      </pre>
       <div className="lab-actions">
         {(Object.keys(programs) as (keyof typeof programs)[]).map((l) => (
           <button key={l} aria-pressed={l === lang} onClick={() => setLang(l)}>
@@ -87,25 +58,25 @@ function CodeLab() {
           <FiRotateCcw />
         </button>
       </div>
-      <Terminal key={lang + run} source={programs[lang]} />
     </>
   );
 }
 
-function Robot({ spin }: { spin: () => void }) {
+function Robot({ show }: ControlProps) {
   const [ask] = useState(() => createGuide(true));
   const [query, setQuery] = useState("");
   const [reply, setReply] = useState<Answer>({ text: "Ask me about AI or Raymond’s work." });
   const [question, setQuestion] = useState("");
   const [waiting, setWaiting] = useState(false);
   useEffect(() => {
+    show({ name: "AI & Machine Learning", mode: waiting ? "thinking" : question ? "talking" : "idle" });
     if (!waiting) return;
     const timer = setTimeout(() => setWaiting(false), 760);
     return () => clearTimeout(timer);
-  }, [waiting]);
+  }, [waiting, question, show]);
   function send(value: string) {
     if (!value.trim() || waiting) return;
-    spin();
+
     setWaiting(true);
     setQuestion(value.trim());
     setReply(ask(value, reply.topic));
@@ -114,7 +85,7 @@ function Robot({ spin }: { spin: () => void }) {
   return (
     <div className="robot-chat">
       <div className="robot-turn" aria-live="polite">
-        {question && <p>{question}</p>}
+        {question && <span className="sr-only">{question}</span>}
         {waiting ? (
           <div className="guide-typing">
             <span className="sr-only">Thinking</span>
@@ -153,28 +124,15 @@ function Robot({ spin }: { spin: () => void }) {
     </div>
   );
 }
-export const labs = {
-  "AI & Machine Learning": "Ask the robot",
-  Network: "Digit recognition",
-  Languages: "Three baskets",
-  Database: "Consistent hashing",
-};
-export function InterestLab({ name, spin }: { name: keyof typeof labs; spin: () => void }) {
-  return (
-    <div className="interest-lab">
-      <header>
-        <span className="lab-led" />
-        {labs[name]}
-      </header>
-      {name === "Network" ? (
-        <DigitLab />
-      ) : name === "Database" ? (
-        <ShardLab />
-      ) : name === "Languages" ? (
-        <CodeLab />
-      ) : (
-        <Robot spin={spin} />
-      )}
-    </div>
-  );
+export function InterestLab({ name, show, fallback }: ControlProps & { name: Lab; fallback: boolean }) {
+  switch (name) {
+    case "Network":
+      return <DigitLab show={show} />;
+    case "Database":
+      return <ShardLab show={show} />;
+    case "Languages":
+      return <CodeLab show={show} fallback={fallback} />;
+    case "AI & Machine Learning":
+      return <Robot show={show} />;
+  }
 }
