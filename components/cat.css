@@ -319,11 +319,59 @@
   white-space: pre-line;
   overflow-wrap: anywhere;
 }
+.guide-reply,
 .guide-question {
+  max-width: 90%;
   width: fit-content;
-  margin: 14px 0 14px auto;
+  padding: 8px 12px;
+  line-height: 1.45;
+}
+.guide-reply {
+  border-radius: 15px 15px 15px 3px;
+  background: rgb(var(--ink) / 0.06);
+}
+.guide-typing {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  gap: 4px;
+}
+.guide-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--ink-mid));
+}
+.guide-chat button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide-typing i {
+    animation: typing-dot 780ms ease-in-out infinite;
+  }
+  .guide-typing i:nth-of-type(2) {
+    animation-delay: 115ms;
+  }
+  .guide-typing i:nth-of-type(3) {
+    animation-delay: 230ms;
+  }
+  @keyframes typing-dot {
+    0%,
+    65%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    32% {
+      transform: translateY(-4px);
+      opacity: 1;
+    }
+  }
+}
+.guide-question {
+  margin: 12px 0 8px auto;
   border-radius: 16px 16px 2px 16px;
-  padding: 9px 12px;
   background: rgb(var(--sage) / 0.15);
 }
 .guide-thread a {

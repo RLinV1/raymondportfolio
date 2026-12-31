@@ -22,7 +22,6 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, powerPreference: "low-power" });
   if (!context) return;
   const renderer = new WebGLRenderer({ canvas, context, alpha: true });
-  renderer.setSize(840, 560, false);
   const scene = new Scene();
   const camera = new OrthographicCamera(-21, 21, 14, -14, 0.1, 120);
   camera.position.z = 60;
@@ -114,6 +113,10 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   function select(next: Interest | null) {
     if (model) model.visible = false;
     workspace.visible = !next;
+    // The technology models sit in a small header while their demo is open.
+    const compact = !!next && next !== "Basketball" && next !== "Badminton";
+    const width = compact ? 240 : 840;
+    renderer.setSize(width, (width * 2) / 3, false);
     hover = null;
     games.reset(next);
     if (!next) {
@@ -176,7 +179,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   function loop(now: number) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (now - last < 32) return schedule();
+    if (now - last < (orbit.visible && spin < 0.01 ? 55 : 32)) return schedule();
     const wasPlaying = games.active;
     draw(Math.min(0.05, (now - last) / 1000));
     last = now;

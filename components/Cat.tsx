@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FiSend, FiX } from "react-icons/fi";
 import { usePathname } from "next/navigation";
-import { answer, welcome, type Answer } from "./portfolioGuide";
+import { createGuide, welcome, type Answer } from "./portfolioGuide";
 import "./cat.css";
 
 function Face({ happy = false }: { happy?: boolean }) {
@@ -62,7 +62,9 @@ export function Cat({ onPet }: { onPet: () => void }) {
 }
 
 export function CatChat({ open, setOpen }: { open: boolean; setOpen: (value: boolean) => void }) {
+  const [answer] = useState(() => createGuide());
   const [messages, setMessages] = useState<(Answer & { question: string })[]>([]);
+  const [typing, setTyping] = useState(false);
   const [input, setInput] = useState("");
   const launcher = useRef<HTMLButtonElement>(null);
   const thread = useRef<HTMLDivElement>(null);
@@ -85,13 +87,17 @@ export function CatChat({ open, setOpen }: { open: boolean; setOpen: (value: boo
     return () => document.removeEventListener("keydown", escape);
   }, [open, setOpen]);
   useEffect(() => {
-    if (thread.current) {
-      const latest = thread.current.lastElementChild as HTMLElement | null;
-      thread.current.scrollTop = latest ? latest.offsetTop - thread.current.offsetTop - 8 : 0;
-    }
-  }, [messages, open]);
+    if (!typing || !last) return;
+    const delay = Math.min(1200, 550 + last.text.length * 5);
+    const timer = window.setTimeout(() => setTyping(false), delay);
+    return () => window.clearTimeout(timer);
+  }, [last, typing]);
+  useEffect(() => {
+    if (thread.current) thread.current.scrollTop = thread.current.scrollHeight;
+  }, [messages, open, typing]);
   function ask(text: string) {
-    if (!text.trim()) return;
+    if (!text.trim() || typing) return;
+    setTyping(true);
     setMessages([...messages.slice(-19), { question: text.trim(), ...answer(text, last?.topic) }]);
     setInput("");
   }
@@ -118,28 +124,39 @@ export function CatChat({ open, setOpen }: { open: boolean; setOpen: (value: boo
             </button>
           </header>
           <div ref={thread} className="guide-thread" role="log" aria-live="polite">
-            <p>Meow! I’m Raymond’s cat. Ask me about his jobs, projects, or what he’s reading.</p>
+            <p className="guide-reply">Meow! Ask me about Raymond.</p>
             {messages.map(({ question, text, links }, i) => (
               <div key={i}>
                 <p className="guide-question">{question}</p>
-                <p>{text}</p>
-                {links?.map((link) => (
-                  <a
-                    key={link.href}
-                    href={link.href}
-                    target={link.href.startsWith("https:") ? "_blank" : undefined}
-                    rel="noreferrer"
-                    onClick={() => setOpen(false)}
-                  >
-                    {link.label} ↗
-                  </a>
-                ))}
+                {typing && i === messages.length - 1 ? (
+                  <div className="guide-reply guide-typing">
+                    <span className="sr-only">The cat is typing</span>
+                    <i />
+                    <i />
+                    <i />
+                  </div>
+                ) : (
+                  <div className="guide-reply">
+                    <p>{text}</p>
+                    {links?.map((link) => (
+                      <a
+                        key={link.href}
+                        href={link.href}
+                        target={link.href.startsWith("https:") ? "_blank" : undefined}
+                        rel="noreferrer"
+                        onClick={() => setOpen(false)}
+                      >
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
           </div>
           <div className="guide-prompts">
-            {(last?.prompts ?? welcome).map((q) => (
-              <button key={q} onClick={() => ask(q)}>
+            {((typing ? messages.at(-2) : last)?.prompts ?? welcome).map((q) => (
+              <button key={q} disabled={typing} onClick={() => ask(q)}>
                 {q}
               </button>
             ))}
@@ -158,7 +175,7 @@ export function CatChat({ open, setOpen }: { open: boolean; setOpen: (value: boo
               aria-label="Question for the cat"
               onChange={(e) => setInput(e.target.value)}
             />
-            <button type="submit" aria-label="Send question" disabled={!input.trim()}>
+            <button type="submit" aria-label="Send question" disabled={typing || !input.trim()}>
               <FiSend />
             </button>
           </form>

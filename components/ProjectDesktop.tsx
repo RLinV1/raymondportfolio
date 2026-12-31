@@ -245,7 +245,7 @@ export default function ProjectDesktop({
                       href={item.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-5 inline-flex items-center gap-2 underline"
+                      className="mt-5 mr-5 inline-flex items-center gap-2 underline"
                     >
                       {item.label} <FiArrowUpRight />
                     </a>

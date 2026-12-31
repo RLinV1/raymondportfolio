@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight, FiX } from "react-icons/fi";
 import type { Interest } from "./models";
 import type { courtScene } from "./courtScene";
+import { InterestLab, labs } from "./InterestLab";
 import { spots } from "./courtLayout";
 
 const interests: { name: Interest; title: string; label: string; copy: string }[] = [
@@ -17,19 +18,19 @@ const interests: { name: Interest; title: string; label: string; copy: string }[
     name: "Network",
     title: "Machine learning",
     label: "ML",
-    copy: "I like thinking about how a model learns from examples. What patterns does it pick up, and what happens when the next example looks different from anything it’s seen?",
+    copy: "I’m curious about how machines learn from examples. Draw a digit and watch a small neural network turn 64 pixels into ten scores. The brightest nodes are the most active.",
   },
   {
     name: "Languages",
     title: "Software engineering",
     label: "Software",
-    copy: "I build full-stack software and developer tools. I especially enjoy the part where a backend service becomes something people can use every day, like the scheduling system I worked on at SwiftControl.",
+    copy: "I build full-stack apps and developer tools. I like comparing how different languages solve the same problem. Here’s how I’d score three two-point baskets in five languages.",
   },
   {
     name: "Database",
     title: "Data-intensive applications",
     label: "Data",
-    copy: "I’m interested in building applications that handle a lot of data. I like working through questions about how to store it, keep copies in sync, and make queries fast as more people use the system.",
+    copy: "I’m interested in how data-intensive apps spread records across servers. With consistent hashing, each record goes to the next shard clockwise. Add a shard and see which records move.",
   },
   {
     name: "DDIA",
@@ -139,6 +140,7 @@ export function Interests() {
   const scene = useRef<ReturnType<typeof courtScene>>();
   const current = index === null ? null : interests[index];
   const name = current?.name ?? null;
+  const lab = name && name in labs ? (name as keyof typeof labs) : null;
   const action = name === "Basketball" ? "Shoot" : name === "Badminton" ? "Hit shuttle" : "Spin model";
   useEffect(() => {
     let disposed = false;
@@ -228,7 +230,7 @@ export function Interests() {
             </>
           )}
         </div>
-        <div className="object-stage">
+        <div className="object-stage" data-lab={lab ?? undefined}>
           <div className="court-canvas" data-fallback={ready === false}>
             <canvas width={840} height={560} ref={canvas} />
             {!current ? (
@@ -281,7 +283,8 @@ export function Interests() {
               />
             )}
           </div>
-          {current && ready && (
+          {lab && <InterestLab key={lab} name={lab} spin={() => scene.current?.act()} />}
+          {current && !lab && ready && (
             <>
               {name !== "Basketball" && (
                 <div className="court-controls">

@@ -120,7 +120,10 @@ export const building: PortfolioProject[] = [
     description:
       "An MIT-licensed, open-source toolkit for finding jobs, tailoring résumés, and tracking applications.",
     tech: ["Next.js", "FastAPI", "Supabase", "Docker"],
-    links: [{ label: "HireLoop on GitHub", href: "https://github.com/RLinV1/HireLoop" }],
+    links: [
+      { label: "Visit HireLoop", href: "https://gethireloop.me/" },
+      { label: "GitHub", href: "https://github.com/RLinV1/HireLoop", ariaLabel: "View HireLoop on GitHub" },
+    ],
   },
   {
     title: "HireCode",
