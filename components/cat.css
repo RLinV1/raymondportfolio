@@ -1,170 +1,206 @@
+.cat-route {
+  position: absolute;
+  inset: 0;
+  --rock: #182d47;
+  --edge: #445f7b;
+  --moss: #84a7b1;
+}
+html:not(.dark) .cat-route {
+  --rock: #615347;
+  --edge: #9b744d;
+  --moss: #96b85d;
+}
+.cat-ledge {
+  position: absolute;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.cat-ledge svg {
+  width: 100%;
+  position: absolute;
+  top: 50%;
+  left: 0;
+  transform: translateY(-16.67%);
+}
+.cat-ledge:is(:hover, :focus-visible) svg {
+  filter: brightness(1.24) drop-shadow(0 0 6px #a4f9ff70);
+}
 .lake-cat.roaming {
   background: none;
+  animation: none;
+  pointer-events: none;
+}
+.roaming button {
+  transform-origin: 42% 93%;
+}
+@media (max-width: 860px) {
+  .lake-cat.roaming button {
+    pointer-events: none;
+  }
+  .roaming button::after {
+    content: "";
+    position: absolute;
+    inset: 21% 12% 4% 9%;
+    pointer-events: auto;
+  }
 }
 .cat-direction,
 .cat-coat,
 .cat-profile,
-.cat-paw {
+.cat-look,
+.cat-legs {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
 }
 .cat-direction {
-  transform-origin: 44% 84%;
+  transform-origin: 42% 93%;
 }
-.cat-coat,
 .cat-profile,
-.cat-paw {
+.cat-coat {
   background: url("/art/cat-idle.webp") 0 0 / 400% 100% no-repeat;
 }
 .cat-coat {
-  clip-path: polygon(0 52%, 64% 52%, 64% 0, 100% 0, 100% 84%, 0 84%);
+  /* The satchel ends on row 38. Keep it in one piece above the hind leg. */
+  clip-path: polygon(0 52.27%, 64% 52.27%, 64% 0, 100% 0, 100% 88.64%, 48% 88.64%, 48% 79.55%, 0 79.55%);
 }
 .cat-profile {
-  clip-path: polygon(0 0, 63% 0, 63% 52%, 0 52%);
+  clip-path: polygon(0 0, 63% 0, 63% 52.5%, 0 52.5%);
   transform-origin: 36% 52%;
 }
-.front-paw {
-  clip-path: polygon(0 83%, 42% 83%, 42% 100%, 0 100%);
-}
-.rear-paw {
-  clip-path: polygon(42% 83%, 70% 83%, 70% 100%, 42% 100%);
-}
 .cat-look {
-  display: none;
-  position: absolute;
-  width: 54%;
-  top: 2%;
-  left: 10%;
+  visibility: hidden;
+  transform-origin: 36% 52%;
 }
 .cat-face {
   display: block;
   width: 100%;
 }
-.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-look {
-  display: block;
-  visibility: visible !important;
+.front-paw {
+  transform-origin: 16px 33px;
 }
-.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-profile {
-  visibility: hidden !important;
+.rear-paw {
+  transform-origin: 24px 33px;
 }
-.roaming:is(:hover, :focus-within, [data-happy="true"]),
-.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-direction,
-.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-paw,
-.lake-paused .roaming *,
-.lake-paused .roaming {
+.roaming[data-motion="flight"] .front-paw {
+  transform: rotate(39deg);
+}
+.roaming[data-motion="flight"] .rear-paw {
+  transform: rotate(-46deg);
+}
+.roaming[data-motion="rest"]:is(:hover, :focus-within, [data-happy="true"]) .cat-look {
+  visibility: visible;
+  animation: cat-peek 0.24s steps(3) both;
+}
+.roaming[data-motion="rest"]:is(:hover, :focus-within, [data-happy="true"]) .cat-profile {
+  visibility: hidden;
+}
+.lake-paused .roaming * {
   animation-play-state: paused !important;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lake-cat.roaming {
-    animation: stroll 18s linear infinite;
-  }
-  .cat-direction {
-    animation: turn 18s steps(1) infinite;
-  }
   .cat-profile {
-    animation:
-      profile 18s steps(1) infinite,
-      look-up 6s steps(4) infinite,
-      lake-cat-idle 7.8s steps(1) infinite;
-  }
-  .cat-coat {
     animation: lake-cat-idle 7.8s steps(1) infinite;
   }
-  .cat-look {
-    display: block;
-    animation: face 18s steps(1) infinite;
+  .roaming[data-motion="rest"] .cat-profile {
+    animation:
+      lake-cat-idle 7.8s steps(1) infinite,
+      profile-turn 8s steps(1) infinite;
   }
-  .cat-paw {
-    animation: stride 18s linear infinite;
+  .roaming[data-motion="rest"] .cat-look {
+    animation: glance 8s steps(1) infinite;
   }
-  .rear-paw {
-    animation-name: stride-back;
+  .roaming[data-motion="rest"]:is(:hover, :focus-within, [data-happy="true"]) .cat-profile {
+    animation: none;
   }
-  .cat-eyes {
-    transform-origin: 50% 65%;
-    animation: cat-gaze 6.5s steps(1) infinite;
+  .roaming[data-motion="flight"] .cat-profile {
+    transform: rotate(6deg);
+  }
+  .roaming[data-motion="walking"] .front-paw {
+    animation: cat-step 0.51s steps(5) infinite;
+  }
+  .roaming[data-motion="walking"] .rear-paw {
+    animation: cat-step 0.51s steps(5) -0.255s infinite;
+  }
+  .peek-eyes {
+    transform-origin: 17px 15px;
+    animation: peek-blink 3.6s steps(1) infinite;
   }
   .roaming[data-happy="true"] button {
     animation: cat-hop 0.42s ease-out;
   }
 }
-@keyframes stroll {
-  0%,
-  18%,
-  70%,
-  100% {
-    transform: translateX(0);
-  }
-  31%,
-  57% {
-    transform: translateX(-46%);
+@media (prefers-reduced-motion: reduce) {
+  .roaming .cat-look {
+    animation: none !important;
   }
 }
-@keyframes turn {
+@keyframes cat-step {
   0%,
-  79% {
-    transform: scaleX(1);
-  }
-  48% {
-    transform: scaleX(-1);
-  }
-}
-@keyframes profile {
-  0%,
-  15%,
-  47%,
-  91%,
-  100% {
-    visibility: visible;
-  }
-  9%,
-  35%,
-  84% {
-    visibility: hidden;
-  }
-}
-@keyframes face {
-  0%,
-  15%,
-  47%,
-  91%,
-  100% {
-    visibility: hidden;
-  }
-  9%,
-  35%,
-  84% {
-    visibility: visible;
-  }
-}
-@keyframes look-up {
-  0%,
-  60%,
   100% {
     transform: rotate(0);
   }
-  70%,
-  88% {
-    transform: rotate(8deg);
+  25% {
+    transform: rotate(-26deg);
+  }
+  50% {
+    transform: translateY(-1.5px);
+  }
+  75% {
+    transform: rotate(26deg);
   }
 }
-@keyframes cat-gaze {
+@keyframes cat-peek {
+  0% {
+    transform: translate(-2%, 3%) rotate(-4deg);
+  }
+  100% {
+    transform: translate(0);
+  }
+}
+@keyframes profile-turn {
   0%,
-  53%,
-  91% {
+  75%,
+  100% {
+    visibility: visible;
     transform: none;
   }
-  13%,
-  77% {
-    transform: translateX(1px);
+  58%,
+  73% {
+    visibility: visible;
+    transform: translate(1%, 2%) rotate(-4deg);
   }
-  27%,
-  58% {
-    transform: translateX(-1px);
+  60% {
+    visibility: hidden;
   }
-  51%,
-  89% {
-    transform: scaleY(0.2);
+}
+@keyframes glance {
+  0%,
+  73%,
+  100% {
+    visibility: hidden;
+  }
+  60%,
+  71% {
+    visibility: visible;
+    transform: translate(-1%, 2%);
+  }
+  62% {
+    visibility: visible;
+    transform: none;
+  }
+}
+@keyframes peek-blink {
+  0%,
+  97%,
+  100% {
+    transform: none;
+  }
+  94% {
+    transform: scaleY(0.25);
   }
 }
 @keyframes cat-hop {
@@ -172,68 +208,8 @@
   100% {
     transform: none;
   }
-  40% {
-    transform: translateY(-14%);
-  }
-}
-@keyframes stride {
-  0%,
-  18%,
-  31%,
-  57%,
-  70%,
-  100% {
-    transform: none;
-  }
-  19%,
-  22%,
-  25%,
-  28%,
-  58%,
-  61%,
-  64%,
-  67% {
-    transform: translate(-5%, -4%);
-  }
-  20.5%,
-  23.5%,
-  26.5%,
-  29.5%,
-  59.5%,
-  62.5%,
-  65.5%,
-  68.5% {
-    transform: translateX(5%);
-  }
-}
-@keyframes stride-back {
-  0%,
-  18%,
-  31%,
-  57%,
-  70%,
-  100% {
-    transform: none;
-  }
-  19%,
-  22%,
-  25%,
-  28%,
-  58%,
-  61%,
-  64%,
-  67% {
-    transform: translateX(5%);
-  }
-  20.5%,
-  23.5%,
-  26.5%,
-  29.5%,
-  59.5%,
-  62.5%,
-  65.5%,
-  68.5% {
-    transform: translate(-5%, -4%);
+  42% {
+    transform: translateY(-13%);
   }
 }
 .cat-guide {

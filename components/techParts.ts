@@ -15,7 +15,7 @@ import type { Display } from "./labState";
 export type Exhibit = {
   group: Group;
   update: (state: Display) => void;
-  draw: (age: number, time: number, aim: number, still: boolean) => void;
+  draw: (age: number, time: number, aim: number, still: boolean, focus: number) => void;
 };
 export const navy = 0x172e49,
   steel = 0x50749a,

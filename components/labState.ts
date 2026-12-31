@@ -1,3 +1,4 @@
+import { weights, bias } from "./digits.json";
 import type { Interest } from "./models";
 
 export type Lab = Exclude<Interest, "Badminton" | "Basketball" | "DDIA">;
@@ -22,3 +23,14 @@ export function owner(hash: number, size: number) {
   return index === -1 ? 0 : index;
 }
 export const movingTokens = tokens.filter((t) => owner(t, 3) !== owner(t, 4));
+export function infer(input: number[]) {
+  function layer(values: number[], index: number) {
+    return weights[index].map((row, i) => row.reduce((sum, w, j) => sum + w * values[j], bias[index][i]));
+  }
+  const hidden = layer(input, 0).map((x) => Math.max(0, x));
+  const logits = layer(hidden, 1);
+  const peak = Math.max(...logits);
+  const scores = logits.map((v) => Math.exp(v - peak));
+  const sum = scores.reduce((a, b) => a + b, 0);
+  return { hidden, output: scores.map((s) => s / sum), digit: logits.indexOf(peak) };
+}

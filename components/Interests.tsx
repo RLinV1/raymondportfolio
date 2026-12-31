@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useEffect, useRef, useState } from "react";
 import { FiArrowLeft, FiArrowRight, FiX } from "react-icons/fi";
 import type { Interest } from "./models";
 import type { courtScene } from "./courtScene";
@@ -135,6 +135,9 @@ export function Interests() {
   const [hover, setHover] = useState<Interest | null>(null);
   const [status, setStatus] = useState("");
 
+  const [travel, setTravel] = useState(false);
+  const origin = useRef<DOMRect>();
+  const point = useRef<[number, number]>();
   const [reading, setReading] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -165,8 +168,49 @@ export function Interests() {
       scene.current?.dispose();
     };
   }, []);
-  useEffect(() => {
-    scene.current?.select(name);
+  const visit = useCallback((next: number | null, anchor?: [number, number]) => {
+    origin.current = canvas.current?.getBoundingClientRect();
+    point.current = anchor;
+    setHover(null);
+    setTravel(!!scene.current);
+    setIndex(next);
+  }, []);
+  const backToCourt = useCallback(() => {
+    setReading(false);
+    visit(null);
+  }, [visit]);
+
+  useLayoutEffect(() => {
+    const el = canvas.current;
+    const from = origin.current;
+    origin.current = undefined;
+    if (el && from && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      el.getAnimations().forEach((a) => a.cancel());
+      const to = el.getBoundingClientRect();
+      // Keep the projection in place while the copy and controls reflow around it.
+      el.animate(
+        [
+          {
+            transform:
+              "translate(" +
+              (from.x - to.x) +
+              "px, " +
+              (from.y - to.y) +
+              "px) scale(" +
+              from.width / to.width +
+              ")",
+          },
+          { transform: "none" },
+        ],
+        { duration: name ? 720 : 590, easing: "cubic-bezier(.35,0,.2,1)" },
+      );
+    }
+    const finish = () => {
+      setTravel(false);
+      if (name === "DDIA") setReading(true);
+    };
+    if (scene.current) scene.current.select(name, finish, point.current);
+    else if (ready === false) finish();
   }, [name, ready]);
   useEffect(() => {
     if (display) scene.current?.update(display);
@@ -176,16 +220,12 @@ export function Interests() {
   }, [hover]);
   useEffect(() => {
     const back = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !document.querySelector(".guide-chat")) setIndex(null);
+      if (name && event.key === "Escape" && !document.querySelector(".guide-chat,dialog[open]"))
+        backToCourt();
     };
     window.addEventListener("keydown", back);
     return () => window.removeEventListener("keydown", back);
-  }, []);
-  function choose(i: number) {
-    setHover(null);
-    if (interests[i].name === "DDIA") setReading(true);
-    else setIndex(i);
-  }
+  }, [name, backToCourt]);
   function target(i: number, x?: number, y?: number, w?: number, h?: number) {
     const item = interests[i];
     const pos = spots[item.name];
@@ -205,7 +245,8 @@ export function Interests() {
         onMouseLeave={() => setHover(null)}
         onFocus={() => setHover(item.name)}
         onBlur={() => setHover(null)}
-        onClick={() => choose(i)}
+        disabled={travel}
+        onClick={() => visit(i, x !== undefined && y !== undefined ? [x, y] : undefined)}
       >
         <span>{item.name === "DDIA" ? "Read DDIA notes" : item.label}</span>
       </button>
@@ -223,7 +264,7 @@ export function Interests() {
           {current ? (
             <>
               <p>{current.copy}</p>
-              <button className="action" onClick={() => setIndex(null)}>
+              <button className="action" onClick={backToCourt}>
                 <FiArrowLeft />
                 Back to court
               </button>
@@ -242,7 +283,7 @@ export function Interests() {
             </>
           )}
         </div>
-        <div className="object-stage" data-lab={lab ?? undefined}>
+        <div className="object-stage" data-lab={lab ?? undefined} data-travel={travel}>
           <div className="court-canvas" data-fallback={ready === false}>
             <canvas width={840} height={560} ref={canvas} />
             {!current ? (
@@ -255,6 +296,7 @@ export function Interests() {
               <button
                 aria-label={action + " in 3D"}
                 className="play-surface"
+                disabled={travel}
                 data-ball={name === "Basketball"}
                 aria-description={
                   name === "Basketball"
@@ -296,7 +338,7 @@ export function Interests() {
             )}
           </div>
           {lab && <InterestLab key={lab} name={lab} show={show} fallback={ready === false} />}
-          {current && !lab && ready && (
+          {current && !lab && name !== "DDIA" && ready && (
             <>
               {name !== "Basketball" && (
                 <div className="court-controls">
@@ -308,7 +350,7 @@ export function Interests() {
           )}
         </div>
       </section>
-      {reading && <Reader close={() => setReading(false)} />}
+      {reading && <Reader close={backToCourt} />}
     </>
   );
 }

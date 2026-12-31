@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { FiSend, FiX } from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { createGuide, welcome, type Answer } from "./portfolioGuide";
+import { catRoute } from "./catRoute";
 import "./cat.css";
 
 function Face({ happy = false }: { happy?: boolean }) {
@@ -29,6 +30,8 @@ function Face({ happy = false }: { happy?: boolean }) {
 }
 
 export function Cat({ onPet }: { onPet: () => void }) {
+  const host = useRef<HTMLDivElement>(null);
+  useEffect(() => catRoute(host.current!), []);
   const [happy, setHappy] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -39,24 +42,59 @@ export function Cat({ onPet }: { onPet: () => void }) {
     onPet();
   }
   return (
-    <div className="lake-cat roaming" data-happy={happy}>
-      <button type="button" aria-label="Pet the cat and ask about Raymond" onClick={pet}>
-        <span className="cat-direction">
-          <span className="cat-coat" />
-          <span className="cat-profile" />
-          <span className="cat-look">
-            <Face happy={happy} />
-          </span>
-          <span className="cat-paw front-paw" />
-          <span className="cat-paw rear-paw" />
-        </span>
-        {happy && (
-          <svg className="cat-heart" viewBox="0 0 9 8" aria-hidden>
-            <path fill="#ff96ab" d="M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" />
-            <path fill="#ffedf2" d="M1 1h2v1H2v1H1z" />
+    <div ref={host} className="cat-route">
+      {[1, 2, 3].map((i) => (
+        <button
+          type="button"
+          key={i}
+          className="cat-ledge"
+          aria-label={"Jump to platform " + i}
+          title="Jump here"
+        >
+          <svg viewBox="0 0 36 12" shapeRendering="crispEdges" aria-hidden>
+            <path fill="var(--rock)" d="M1 3h34v3h-3v2h-5v2h-8v2h-7V9H6V7H3V6H1Z" />
+            <path fill="var(--edge)" d="M1 3h34v2h-9v2h-4V5H11v1H4V5H1Z" />
+            <path fill="var(--moss)" d="M0 2h5V1h4V0h2v2h17V1h4v1h4v2H0Z" />
+            <path fill="#fff2ba" d="M4 2h5v1H4zm11 0h8v1h-8zm15 0h2v1h-2z" />
           </svg>
-        )}
-      </button>
+        </button>
+      ))}
+      <div className="lake-cat roaming" data-happy={happy} data-motion="rest">
+        <button type="button" aria-label="Pet the cat and ask about Raymond" onClick={pet}>
+          <span className="cat-direction">
+            <svg className="cat-legs" viewBox="0 0 50 44" shapeRendering="crispEdges" aria-hidden>
+              <path className="rear-paw" fill="#111624" d="M20 31h7v4h2v5h-4v1h-3v-4h-2Z" />
+              <path className="front-paw" fill="#111624" d="M14 30h6v7h-2v4h-6v-5h2Z" />
+            </svg>
+            <span className="cat-coat" />
+            <span className="cat-profile" />
+            <svg className="cat-look" viewBox="0 0 50 44" shapeRendering="crispEdges" aria-hidden>
+              <path
+                fill="#111624"
+                d="M11 2h1v2h2v2h2v2h1v2h3V8h1V6h2V4h2V3h1v7h1v10h-2v2h-2v2h-9v-2h-3v-2H9V10h1V6h1Z"
+              />
+              <path fill="#aa7074" d="M12 6h1v2h1v2h1v1h-4V8h1zm12 1h1v4h-4v-1h1V9h1V8h1Z" />
+              <g className="peek-eyes" fill="#f3dfb4">
+                <path
+                  d={
+                    happy
+                      ? "M11 16v-2h1v-1h2v1h1v2h-1v-1h-2v1zm9 0v-2h1v-1h2v1h1v2h-1v-1h-2v1z"
+                      : "M12 14h2v3h-2zm8 0h2v3h-2Z"
+                  }
+                />
+              </g>
+              <path fill="#b9847e" d="M15 18h2v1h-2Z" />
+              <path fill="#40455b" d="M6 18h5v1H6zm2 2h3v1H8zm15-2h5v1h-5zm0 2h4v1h-4Z" />
+            </svg>
+          </span>
+          {happy && (
+            <svg className="cat-heart" viewBox="0 0 9 8" aria-hidden>
+              <path fill="#ff96ab" d="M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" />
+              <path fill="#ffedf2" d="M1 1h2v1H2v1H1z" />
+            </svg>
+          )}
+        </button>
+      </div>
     </div>
   );
 }

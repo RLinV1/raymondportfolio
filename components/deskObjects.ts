@@ -60,6 +60,13 @@ export function computer(): Exhibit {
     led.material.color.set(pressed < 0 ? mint : coral);
     ctx.fillStyle = "#071626";
     ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    if (!source) {
+      ctx.fillStyle = "#8cf5dc";
+      ctx.font = "bold 330px monospace";
+      ctx.fillText(">_", 200, 350);
+      texture.needsUpdate = true;
+      return;
+    }
     ctx.fillStyle = "#142d46";
     ctx.fillRect(0, 0, 1080, 62);
     ctx.font = "bold 34px monospace";

@@ -1,19 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { pad as surface, type ControlProps } from "./labState";
-import { weights, bias, samples } from "./digits.json";
+import { infer, pad as surface, type ControlProps } from "./labState";
+import { samples } from "./digits.json";
 
 type Point = [number, number];
-function infer(input: number[]) {
-  function layer(values: number[], index: number) {
-    return weights[index].map((row, i) => row.reduce((sum, w, j) => sum + w * values[j], bias[index][i]));
-  }
-  const hidden = layer(input, 0).map((x) => Math.max(0, x));
-  const logits = layer(hidden, 1);
-  const peak = Math.max(...logits);
-  const scores = logits.map((v) => Math.exp(v - peak));
-  const sum = scores.reduce((a, b) => a + b, 0);
-  return { hidden, output: scores.map((s) => s / sum), digit: logits.indexOf(peak) };
-}
 
 function rasterize(strokes: Point[][]) {
   const points = strokes.flat();

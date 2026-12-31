@@ -72,18 +72,30 @@ export function shards(): Exhibit {
         texture.needsUpdate = true;
       });
     },
-    draw(age, time, aim, still) {
+    draw(age, time, aim, still, focus) {
+      const spread = ease((focus - 0.06) / 0.89);
+      ring.scale.setScalar(spread);
+      ring.visible = spread > 0;
+      towers.forEach(({ tower }, i) => {
+        tower.position.copy(pos(slots[i], 17)).multiplyScalar(spread);
+        if (i) tower.position.y += spread;
+        tower.scale.setScalar(i ? spread : 2.55 - 1.55 * spread);
+        tower.visible = !i || spread > 0;
+        towers[i].label.face.visible = focus > 0.4;
+      });
       group.rotation.y = aim * 0.19 + (still ? 0 : 0.065 * Math.sin(time));
       const p = ease(age / 0.7);
-      towers[3].tower.scale.setScalar(moving ? (size === 4 ? p : 1 - p) : size === 4 ? 1 : 0);
+      towers[3].tower.scale.setScalar(spread * (moving ? (size === 4 ? p : 1 - p) : size === 4 ? 1 : 0));
       records.forEach((c, i) => {
+        c.visible = spread > 0;
+        c.position.copy(pos(tokens[i])).multiplyScalar(spread);
         c.material.color.set(!moving && i === key ? 0xffffff : colors[owner(tokens[i], size)]);
         c.rotation.set(0.5, time * 0.8 + i, 0.5);
-        c.scale.setScalar(!moving && i === key ? 1.55 : 1);
+        c.scale.setScalar(spread * (!moving && i === key ? 1.55 : 1));
       });
       balls.forEach((b, i) => {
         const progress = moving ? (age - i * 0.17) / 1.18 : (age % 2) / 2;
-        b.visible = !still && (moving ? progress >= 0 && progress < 1 : i === 0);
+        b.visible = focus === 1 && !still && (moving ? progress >= 0 && progress < 1 : i === 0);
         const start = moving ? (size === 4 ? 24 : 20) : tokens[key];
         const end = moving ? (size === 4 ? 20 : 24) : slots[owner(start, size)] || 24;
         const u = ease(progress);
@@ -119,7 +131,7 @@ export function network(): Exhibit {
     values: number[] = [],
     winner = -1,
     scores: number[] = [],
-    lit = false;
+    lit: boolean | undefined;
   return {
     group,
     update(s) {
@@ -128,11 +140,11 @@ export function network(): Exhibit {
       values = s.pixels;
       winner = s.digit;
       scores = s.scores;
-      lit = true;
+      lit = undefined;
     },
     draw(age, time, aim, still) {
       const done = age >= 1.18;
-      if (done !== lit || age === 0) {
+      if (done !== lit) {
         lit = done;
         outputs.forEach(({ cube, label: { ctx, texture } }, i) => {
           const active = done && i === winner;

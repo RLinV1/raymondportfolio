@@ -402,3 +402,29 @@
     padding: 9px 7px;
   }
 }
+.court-canvas > canvas {
+  transform-origin: top left;
+}
+.object-stage[data-travel="true"]
+  :is(
+    .lab-surface,
+    .lab-actions,
+    .lab-result,
+    .court-controls,
+    .robot-chat,
+    [role="status"],
+    .court-object span
+  ) {
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .object-stage[data-travel="false"] :is(.lab-actions, .court-controls, .robot-chat) {
+    animation: reveal-controls 0.2s ease-out;
+  }
+  @keyframes reveal-controls {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}

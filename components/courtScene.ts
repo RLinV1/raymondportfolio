@@ -7,6 +7,8 @@ import {
   LineSegments,
   Mesh,
   MeshBasicMaterial,
+  Material,
+  Vector3,
   OrthographicCamera,
   RingGeometry,
   Scene,
@@ -15,8 +17,9 @@ import {
 import { makeModel, type Interest } from "./models";
 import { computer, robot } from "./deskObjects";
 import { network, shards } from "./dataObjects";
-import { type Exhibit } from "./techParts";
-import { isLab, type Lab, type Display } from "./labState";
+import { ease, type Exhibit } from "./techParts";
+import { infer, isLab, type Display } from "./labState";
+import { samples } from "./digits.json";
 import { spots } from "./courtLayout";
 
 import { basket, racket, courtGames } from "./courtGames";
@@ -35,18 +38,27 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   rim.position.set(3, 3, -5);
   scene.add(rim);
   const games = courtGames(report);
-  scene.add(games.group);
+  const play = new Group();
+  scene.add(play);
+  play.add(games.group);
   const factories = {
     Languages: computer,
     Network: network,
     Database: shards,
     "AI & Machine Learning": robot,
   };
-  const exhibits = new Map<Lab, Exhibit>();
-  let active: Exhibit | undefined;
-  let start = 0;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   renderer.setSize(840, 560, false);
-  const models = new Map<Interest, Group>();
+  // The focused camera sees exactly 42 by 28 local units at the end of the move.
+  const zooms: Record<Interest, number> = {
+    "AI & Machine Learning": 3.65,
+    Network: 4.5,
+    Languages: 4.05,
+    Database: 4.2,
+    DDIA: 3.05,
+    Basketball: 2.4,
+    Badminton: 2.65,
+  };
   const workspace = new Group();
   scene.add(workspace);
   const plank = (x: number, y: number, z: number, w: number, h: number, d: number, color: number) => {
@@ -73,126 +85,194 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   bat.rotation.z = -0.45;
   bat.scale.setScalar(0.75);
   workspace.add(bat);
+
+  // Fade the surroundings while the camera approaches. Keep the selected mesh opaque.
+  function fadeGroup(root: Group) {
+    const materials = new Map<Material, { opacity: number; transparent: boolean }>();
+    root.traverse((child) => {
+      if (child instanceof Mesh || child instanceof LineSegments) {
+        const m = child.material;
+        materials.set(m, { opacity: m.opacity, transparent: m.transparent });
+      }
+    });
+    let previous = 1;
+    return (opacity: number) => {
+      if (opacity === previous) return;
+      previous = opacity;
+      root.visible = opacity > 0;
+      if (!root.visible) return;
+      for (const [material, base] of materials) {
+        material.opacity = base.opacity * opacity;
+        material.transparent = base.transparent || opacity < 1;
+      }
+    };
+  }
+  const fadeBench = fadeGroup(workspace);
   const props = (Object.keys(spots) as Interest[]).map((name) => {
     const [x, y, size] = spots[name];
-    const obj = makeModel(name).model;
-    obj.position.set(x, y, y < 0 ? 10 : 4);
-    obj.rotation.set(
-      0.22,
-      name === "Languages" ? 0.36 : -0.36,
-      name === "DDIA" ? 0.16 : name === "Badminton" ? -0.87 : 0,
-    );
-    obj.scale.setScalar(size);
-    workspace.add(obj);
-    const shadow = new Mesh(
+    const exhibit: Exhibit | undefined = isLab(name) ? factories[name]() : undefined;
+    const obj = exhibit?.group ?? makeModel(name).model;
+    const pivot = new Group();
+    scene.add(pivot);
+    pivot.add(obj);
+    const zoom = zooms[name];
+    const z = y < 0 ? 10 : 4;
+    pivot.position.set(x, y, z);
+    pivot.scale.setScalar(1 / zoom);
+    if (exhibit) {
+      if (name === "Network") {
+        const { hidden, digit, output } = infer(samples[3]);
+        exhibit.update({ name, hidden, digit, pixels: samples[3], scores: output });
+      }
+      if (name === "Database") exhibit.update({ name, record: 0, size: 3, moving: false });
+      exhibit.draw(100, 0, 0, true, 0);
+    }
+    const shade = new Mesh(
       new RingGeometry(0, 1, 24),
       new MeshBasicMaterial({ color: 0x041329, transparent: true, opacity: 0.36, depthWrite: false }),
     );
-    shadow.scale.set(size * 8, 0.54, 1);
-    shadow.position.set(x, y < 0 ? -11.5 : -0.35, y < 0 ? 1 : 2);
-    if (name !== "Network") workspace.add(shadow);
-    return { name, obj, x, y, size, lift: 0 };
+    shade.scale.set(size * 8, 0.54, 1);
+    shade.position.set(x, y < 0 ? -11.5 : -0.35, y < 0 ? 1 : 2);
+    if (name !== "Network") workspace.add(shade);
+    return { name, obj, pivot, x, y, z, size, zoom, exhibit, lift: 0, fade: fadeGroup(pivot) };
   });
+  const fadePlay = fadeGroup(play);
+  let focus: (typeof props)[number] | undefined;
   let hover: Interest | null = null;
-  let model: Group;
+  let progress = 0,
+    entering = false,
+    previousTick = 0,
+    settled: (() => void) | undefined;
   let time = 0,
     frame = 0,
     last = 0,
     visible = false,
-    rotation = -0.45,
-    target = -0.45,
-    spin = 0;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    rotation = 0,
+    target = 0,
+    start = 0;
+  const anchor = new Vector3();
+  const resting = new Vector3();
+  const duration = 720;
+  const moving = () => (entering ? progress < 1 : progress > 0);
 
-  function select(next: Interest | null) {
-    if (model) model.visible = false;
-    workspace.visible = !next;
-    if (active) active.group.visible = false;
-    active = undefined;
+  function select(next: Interest | null, done: () => void, point?: [number, number]) {
     hover = null;
-    games.reset(next);
-    if (!next) {
-      draw(0);
-      return;
+    settled = done;
+    entering = !!next;
+    previousTick = performance.now();
+    if (next) {
+      focus = props.find((p) => p.name === next)!;
+      const { x, y, z, zoom } = focus;
+      anchor.set(point?.[0] ?? x, point?.[1] ?? y, z);
+      play.position.copy(anchor);
+      play.scale.setScalar(1 / zoom);
+      games.reset(next);
+      rotation = target = 0;
+      start = previousTick;
     }
-    if (isLab(next)) {
-      active = exhibits.get(next);
-      if (!active) {
-        active = factories[next]();
-        scene.add(active.group);
-        exhibits.set(next, active);
-      }
-      active.group.visible = true;
-      target = rotation = 0;
-      start = performance.now();
-      draw(0);
-      return;
-    }
-    const name = next;
-    if (!models.has(name)) {
-      const item = makeModel(name).model;
-      models.set(name, item);
-      scene.add(item);
-    }
-    model = models.get(name)!;
-    model.visible = true;
-
-    spin = 0;
-    rotation = reduced.matches ? -0.36 : -1.14;
-    target = -0.36;
+    if (!focus || reduced.matches) progress = entering ? 1 : 0;
     draw(0);
+    schedule();
   }
 
   function act() {
-    if (workspace.visible) return;
+    if (!focus || moving()) return;
     if (games.group.visible) games.act();
     else start = performance.now();
     schedule();
   }
-  function draw(dt: number) {
-    time += dt;
-    const ease = 1 - Math.exp(-dt * 6);
-    rotation += (target - rotation) * ease;
-    if (reduced.matches) {
-      rotation = target;
-      spin = 0;
-    } else spin *= Math.exp(-dt * 3);
 
-    if (workspace.visible) {
-      for (const item of props) {
-        const { obj, name, y, size } = item;
-        const lift = hover === name ? 1 : 0;
-        item.lift += (lift - item.lift) * (reduced.matches ? 1 : 1 - Math.exp(-dt * 12));
-        const float = name === "Network" && !reduced.matches ? Math.sin(time * 1.5) * 0.5 : 0;
-        obj.position.y = y + item.lift * 0.85 + float;
-        obj.scale.setScalar(size * (1 + 0.13 * item.lift));
-        obj.rotation.y = (name === "Languages" ? 0.36 : -0.36) + item.lift * 0.5 + float * 0.5;
-      }
-      bat.position.y = -8 + (hover === "Badminton" ? 0.6 : 0);
-    } else if (games.group.visible) {
-      games.draw(model, dt);
-    } else if (active) {
-      active.draw(
-        reduced.matches ? 100 : (performance.now() - start) / 1000,
-        reduced.matches ? 0 : time,
-        rotation,
-        reduced.matches,
-      );
+  function draw(dt: number) {
+    const now = performance.now();
+    if (moving()) {
+      const step = (now - previousTick) / (entering ? duration : duration * 0.82);
+      progress = reduced.matches
+        ? entering
+          ? 1
+          : 0
+        : Math.min(1, Math.max(0, progress + (entering ? step : -step)));
+      previousTick = now;
     }
+    const f = ease(progress);
+    const zoom = (focus?.zoom ?? 1) ** f;
+    // Compensate for magnification so even edge objects track directly to screen center.
+    camera.zoom = zoom;
+    camera.position.x = anchor.x * (1 - (1 - f) / zoom);
+    camera.position.y = anchor.y * (1 - (1 - f) / zoom);
+    camera.updateProjectionMatrix();
+    time += dt;
+    rotation += (target - rotation) * (1 - Math.exp(-dt * 6));
+    const surround = 1 - ease((progress - 0.18) / 0.66);
+    fadeBench(surround);
+    fadePlay(ease((progress - 0.34) / 0.56));
+    if (games.group.visible && focus) games.draw(focus.obj, progress === 1 ? dt : 0);
+    for (const item of props) {
+      const { name, x, y, z, size, pivot, obj, exhibit } = item;
+      const selected = item === focus;
+      const amount = selected ? f : 0;
+      item.fade(selected ? 1 : surround);
+      if (!pivot.visible) continue;
+      item.lift += ((hover === name ? 1 : 0) - item.lift) * (reduced.matches ? 1 : 1 - Math.exp(-dt * 9));
+      const float = name === "Network" && !reduced.matches ? Math.sin(time * 1.5) * 0.38 : 0;
+      const lift = (1 - amount) * item.lift;
+      pivot.position.set(x, y + lift * 0.7 + float * (1 - amount), z);
+      pivot.scale.setScalar((1 + lift * 0.12) / item.zoom);
+      if (exhibit) {
+        pivot.rotation.y = (name === "Languages" ? 0.45 : -0.26) * (1 - amount) + lift * 0.32;
+        if (selected || name === "AI & Machine Learning") {
+          const age = !selected ? 100 : progress === 1 || !entering ? (now - start) / 1000 : 0;
+          exhibit.draw(
+            reduced.matches ? 100 : age,
+            reduced.matches ? 0 : time,
+            rotation * amount,
+            reduced.matches,
+            amount,
+          );
+        }
+      } else if (selected && games.group.visible) {
+        // The very same ball or shuttle travels from its resting spot to the serve position.
+        pivot.position.lerp(anchor, amount);
+        obj.position.multiplyScalar(amount);
+        obj.scale.lerp(resting.setScalar(size * item.zoom), 1 - amount);
+        obj.rotation.x += (0.22 - obj.rotation.x) * (1 - amount);
+        obj.rotation.y += (-0.36 - obj.rotation.y) * (1 - amount);
+        obj.rotation.z += ((name === "Badminton" ? -0.87 : 0) - obj.rotation.z) * (1 - amount);
+      } else {
+        obj.position.set(0, 0, 0);
+        obj.scale.setScalar(size * item.zoom);
+        obj.rotation.set(
+          0.22 * (1 - amount),
+          (-0.36 + lift * 0.5) * (1 - amount),
+          (name === "DDIA" ? 0.16 : name === "Badminton" ? -0.87 : 0) * (1 - amount),
+        );
+      }
+    }
+    bat.position.y = -8 + (hover === "Badminton" ? 0.6 : 0);
     renderer.render(scene, camera);
+    if (!moving() && settled) {
+      if (!entering) {
+        if (focus?.name === "Database") focus.exhibit?.draw(100, 0, 0, true, 0);
+        focus = undefined;
+        games.reset(null);
+      } else start = now;
+      const done = settled;
+      settled = undefined;
+      done();
+    }
   }
+
   function schedule() {
     if (visible && !document.hidden && !frame) frame = requestAnimationFrame(loop);
   }
   function loop(now: number) {
     frame = 0;
     if (!visible || document.hidden) return;
-    if (now - last < (active && spin < 0.01 ? 55 : 32)) return schedule();
-    const wasPlaying = games.active;
+    if (!moving() && now - last < (focus?.exhibit ? 50 : 32)) return schedule();
+    const playing = games.active;
     draw(Math.min(0.05, (now - last) / 1000));
     last = now;
-    if (games.active || (!reduced.matches && (active || workspace.visible))) schedule();
-    else if (wasPlaying) draw(0);
+    if (moving() || games.active || (!reduced.matches && (!focus || focus.exhibit))) schedule();
+    else if (playing) draw(0);
   }
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
@@ -201,21 +281,19 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   observer.observe(canvas);
   document.addEventListener("visibilitychange", schedule);
   reduced.addEventListener("change", schedule);
-  select(null);
+  games.reset(null);
+  draw(0);
   return {
-    select(next: Interest | null) {
-      select(next);
-      schedule();
-    },
+    select,
     hover(next: Interest | null) {
       hover = next;
       schedule();
     },
     update(event: Display) {
-      if (active) {
-        active.update(event);
+      if (focus?.exhibit && event.name === focus.name) {
+        focus.exhibit.update(event);
         start = performance.now();
-        active.draw(0, 0, rotation, false);
+        focus.exhibit.draw(0, 0, rotation, reduced.matches, ease(progress));
         schedule();
       }
     },
