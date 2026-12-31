@@ -3,12 +3,14 @@
 import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Cat, CatChat } from "./Cat";
 
 export function LakeBackdrop() {
   const { resolvedTheme } = useTheme();
-  const home = usePathname() === "/";
+  const path = usePathname();
+  const home = path === "/";
   const world = useRef<HTMLDivElement>(null);
-  const [pets, setPets] = useState(0);
+  const [chat, setChat] = useState(false);
 
   useEffect(() => {
     if (!world.current || !resolvedTheme) return;
@@ -22,7 +24,8 @@ export function LakeBackdrop() {
     let controller: AbortController | undefined;
     let frame = 0;
     let previous = 0;
-    let x = 0, y = 0;
+    let x = 0,
+      y = 0;
     let render: Awaited<ReturnType<typeof import("./lakeScene").createLake>>;
     const canvas = document.createElement("canvas");
     canvas.className = "lake-scene";
@@ -74,10 +77,12 @@ export function LakeBackdrop() {
 
     function move(event: PointerEvent) {
       if (!visible || event.pointerType !== "mouse") return;
-      x = event.clientX / window.innerWidth * 2 - 1;
-      y = 1 - event.clientY / window.innerHeight * 2;
+      x = (event.clientX / window.innerWidth) * 2 - 1;
+      y = 1 - (event.clientY / window.innerHeight) * 2;
     }
-    function reset() { x = y = 0; }
+    function reset() {
+      x = y = 0;
+    }
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
       sync();
@@ -99,27 +104,21 @@ export function LakeBackdrop() {
       canvas.removeEventListener("webglcontextlost", stop);
       stop();
     };
-  }, [resolvedTheme]);
+  }, [resolvedTheme, path === "/about"]);
 
   return (
-    <div className="lake-backdrop" aria-hidden={!home}>
-      <div className="lake-world" ref={world}>
-        <div className="lake-cat">
-          {home && (
-            <button type="button" aria-label="Pet the cat" onClick={() => setPets(n => n + 1)}>
-              {pets > 0 && (
-                <svg key={pets} onAnimationEnd={() => setPets(0)} className="cat-heart" viewBox="0 0 9 8" aria-hidden="true">
-                  <path fill="#ff96ab" d="M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" />
-                  <path fill="#ffedf2" d="M1 1h2v1H2v1H1z" />
-                </svg>
-              )}
-            </button>
-          )}
+    <>
+      {path !== "/about" && (
+        <div className="lake-backdrop" aria-hidden={!home}>
+          <div className="lake-world" ref={world}>
+            {home ? <Cat onPet={() => setChat(true)} /> : <div className="lake-cat" />}
+            <span className="lake-ripple lake-ripple-near" />
+            <span className="lake-ripple lake-ripple-middle" />
+            <span className="lake-ripple lake-ripple-far" />
+          </div>
         </div>
-        <span className="lake-ripple lake-ripple-near" />
-        <span className="lake-ripple lake-ripple-middle" />
-        <span className="lake-ripple lake-ripple-far" />
-      </div>
-    </div>
+      )}
+      <CatChat open={chat} setOpen={setChat} />
+    </>
   );
 }

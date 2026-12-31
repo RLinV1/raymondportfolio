@@ -1,0 +1,401 @@
+.lake-cat.roaming {
+  background: none;
+}
+.cat-direction,
+.cat-coat,
+.cat-profile,
+.cat-paw {
+  position: absolute;
+  inset: 0;
+}
+.cat-direction {
+  transform-origin: 44% 84%;
+}
+.cat-coat,
+.cat-profile,
+.cat-paw {
+  background: url("/art/cat-idle.webp") 0 0 / 400% 100% no-repeat;
+}
+.cat-coat {
+  clip-path: polygon(0 52%, 64% 52%, 64% 0, 100% 0, 100% 84%, 0 84%);
+}
+.cat-profile {
+  clip-path: polygon(0 0, 63% 0, 63% 52%, 0 52%);
+  transform-origin: 36% 52%;
+}
+.front-paw {
+  clip-path: polygon(0 83%, 42% 83%, 42% 100%, 0 100%);
+}
+.rear-paw {
+  clip-path: polygon(42% 83%, 70% 83%, 70% 100%, 42% 100%);
+}
+.cat-look {
+  display: none;
+  position: absolute;
+  width: 54%;
+  top: 2%;
+  left: 10%;
+}
+.cat-face {
+  display: block;
+  width: 100%;
+}
+.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-look {
+  display: block;
+  visibility: visible !important;
+}
+.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-profile {
+  visibility: hidden !important;
+}
+.roaming:is(:hover, :focus-within, [data-happy="true"]),
+.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-direction,
+.roaming:is(:hover, :focus-within, [data-happy="true"]) .cat-paw,
+.lake-paused .roaming *,
+.lake-paused .roaming {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake-cat.roaming {
+    animation: stroll 18s linear infinite;
+  }
+  .cat-direction {
+    animation: turn 18s steps(1) infinite;
+  }
+  .cat-profile {
+    animation:
+      profile 18s steps(1) infinite,
+      look-up 6s steps(4) infinite,
+      lake-cat-idle 7.8s steps(1) infinite;
+  }
+  .cat-coat {
+    animation: lake-cat-idle 7.8s steps(1) infinite;
+  }
+  .cat-look {
+    display: block;
+    animation: face 18s steps(1) infinite;
+  }
+  .cat-paw {
+    animation: stride 18s linear infinite;
+  }
+  .rear-paw {
+    animation-name: stride-back;
+  }
+  .cat-eyes {
+    transform-origin: 50% 65%;
+    animation: cat-gaze 6.5s steps(1) infinite;
+  }
+  .roaming[data-happy="true"] button {
+    animation: cat-hop 0.42s ease-out;
+  }
+}
+@keyframes stroll {
+  0%,
+  18%,
+  70%,
+  100% {
+    transform: translateX(0);
+  }
+  31%,
+  57% {
+    transform: translateX(-46%);
+  }
+}
+@keyframes turn {
+  0%,
+  79% {
+    transform: scaleX(1);
+  }
+  48% {
+    transform: scaleX(-1);
+  }
+}
+@keyframes profile {
+  0%,
+  15%,
+  47%,
+  91%,
+  100% {
+    visibility: visible;
+  }
+  9%,
+  35%,
+  84% {
+    visibility: hidden;
+  }
+}
+@keyframes face {
+  0%,
+  15%,
+  47%,
+  91%,
+  100% {
+    visibility: hidden;
+  }
+  9%,
+  35%,
+  84% {
+    visibility: visible;
+  }
+}
+@keyframes look-up {
+  0%,
+  60%,
+  100% {
+    transform: rotate(0);
+  }
+  70%,
+  88% {
+    transform: rotate(8deg);
+  }
+}
+@keyframes cat-gaze {
+  0%,
+  53%,
+  91% {
+    transform: none;
+  }
+  13%,
+  77% {
+    transform: translateX(1px);
+  }
+  27%,
+  58% {
+    transform: translateX(-1px);
+  }
+  51%,
+  89% {
+    transform: scaleY(0.2);
+  }
+}
+@keyframes cat-hop {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-14%);
+  }
+}
+@keyframes stride {
+  0%,
+  18%,
+  31%,
+  57%,
+  70%,
+  100% {
+    transform: none;
+  }
+  19%,
+  22%,
+  25%,
+  28%,
+  58%,
+  61%,
+  64%,
+  67% {
+    transform: translate(-5%, -4%);
+  }
+  20.5%,
+  23.5%,
+  26.5%,
+  29.5%,
+  59.5%,
+  62.5%,
+  65.5%,
+  68.5% {
+    transform: translateX(5%);
+  }
+}
+@keyframes stride-back {
+  0%,
+  18%,
+  31%,
+  57%,
+  70%,
+  100% {
+    transform: none;
+  }
+  19%,
+  22%,
+  25%,
+  28%,
+  58%,
+  61%,
+  64%,
+  67% {
+    transform: translateX(5%);
+  }
+  20.5%,
+  23.5%,
+  26.5%,
+  29.5%,
+  59.5%,
+  62.5%,
+  65.5%,
+  68.5% {
+    transform: translate(-5%, -4%);
+  }
+}
+.cat-guide {
+  position: fixed;
+  z-index: 60;
+  right: 18px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  font-size: 14px;
+  color: rgb(var(--ink));
+}
+.cat-launcher,
+.guide-chat {
+  background: rgb(var(--panel));
+  border: 1px solid var(--line);
+  box-shadow: 0 12px 36px #020c2130;
+}
+.cat-launcher,
+.cat-avatar {
+  display: flex;
+  align-items: center;
+  border-radius: 40px;
+}
+.cat-launcher {
+  gap: 8px;
+  margin-left: auto;
+  padding: 5px 15px 5px 5px;
+}
+.cat-avatar,
+.cat-launcher svg {
+  background: #98c7e3;
+  border-radius: 50%;
+  width: 38px;
+  height: 38px;
+  padding: 4px;
+}
+.guide-chat {
+  position: absolute;
+  bottom: 60px;
+  right: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  width: min(365px, calc(100vw - 36px));
+  height: min(540px, 100dvh - 102px);
+  display: flex;
+  flex-direction: column;
+}
+.guide-chat header,
+.guide-chat form {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+}
+.guide-chat header {
+  border-bottom: 1px solid var(--line);
+}
+.guide-chat small {
+  display: block;
+  color: rgb(var(--ink-dim));
+}
+.guide-chat header button,
+.guide-chat form button {
+  margin-left: auto;
+  padding: 10px;
+  font-size: 18px;
+}
+.guide-chat form {
+  border-top: 1px solid var(--line);
+}
+.guide-chat input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  background: transparent;
+}
+.guide-thread {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px 16px;
+}
+.guide-thread p {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.guide-question {
+  width: fit-content;
+  margin: 14px 0 14px auto;
+  border-radius: 16px 16px 2px 16px;
+  padding: 9px 12px;
+  background: rgb(var(--sage) / 0.15);
+}
+.guide-thread a {
+  display: inline-block;
+  text-decoration: underline;
+  color: rgb(var(--sage));
+  margin: 8px 12px 0 0;
+}
+.guide-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 14px;
+  max-height: 26%;
+  overflow: auto;
+}
+.guide-prompts button {
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  padding: 6px 10px;
+}
+.guide-prompts button:hover,
+.cat-launcher:hover {
+  border-color: rgb(var(--sage));
+}
+footer.soft-divider {
+  padding-bottom: 4.5rem;
+}
+@media (max-width: 1200px) {
+  .cat-launcher span {
+    display: none;
+  }
+  .cat-launcher {
+    padding: 5px;
+  }
+}
+@media (max-width: 720px) {
+  .cat-launcher {
+    position: fixed;
+    left: 48px;
+    top: 12px;
+    padding: 2px;
+  }
+  .cat-launcher svg {
+    height: 34px;
+    width: 34px;
+  }
+  .guide-chat {
+    bottom: 0;
+  }
+  .site-header nav > a > span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 354px) {
+  .site-header nav {
+    padding-inline: 8px;
+  }
+  .site-header nav > ul {
+    gap: 7px;
+  }
+  .cat-launcher {
+    left: 36px;
+  }
+}
+@media (max-height: 510px) {
+  .guide-chat {
+    bottom: 0;
+    height: calc(100dvh - 26px);
+  }
+  .guide-prompts {
+    display: none;
+  }
+}

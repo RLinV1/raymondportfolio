@@ -1,0 +1,276 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { FiArrowLeft, FiArrowRight, FiX } from "react-icons/fi";
+import type { Interest } from "./models";
+import type { courtScene } from "./courtScene";
+import { spots } from "./courtLayout";
+
+const interests: { name: Interest; title: string; label: string; copy: string }[] = [
+  {
+    name: "AI & Machine Learning",
+    title: "Artificial intelligence",
+    label: "AI",
+    copy: "I’m interested in how AI can help engineers investigate problems. At Clearwater Analytics, I connected Claude to logs and metrics so it could trace a failed data ingestion back to its cause.",
+  },
+  {
+    name: "Network",
+    title: "Machine learning",
+    label: "ML",
+    copy: "I like thinking about how a model learns from examples. What patterns does it pick up, and what happens when the next example looks different from anything it’s seen?",
+  },
+  {
+    name: "Languages",
+    title: "Software engineering",
+    label: "Software",
+    copy: "I build full-stack software and developer tools. I especially enjoy the part where a backend service becomes something people can use every day, like the scheduling system I worked on at SwiftControl.",
+  },
+  {
+    name: "Database",
+    title: "Data-intensive applications",
+    label: "Data",
+    copy: "I’m interested in building applications that handle a lot of data. I like working through questions about how to store it, keep copies in sync, and make queries fast as more people use the system.",
+  },
+  {
+    name: "DDIA",
+    title: "Currently reading",
+    label: "DDIA",
+    copy: "I’m reading Part II of Designing Data-Intensive Applications. It explores what changes when a database has to work across multiple machines. Open the book for a few examples from a fictional sports app.",
+  },
+  {
+    name: "Badminton",
+    title: "Badminton",
+    label: "Badminton",
+    copy: "Away from the keyboard, I like playing badminton. Start a rally, then hit the shuttle again as it drops back toward the strings.",
+  },
+  {
+    name: "Basketball",
+    title: "Basketball",
+    label: "Basketball",
+    copy: "Basketball is another way I like to spend time away from the screen. Adjust your shot power and shoot. Each basket moves you to a new spot on the court.",
+  },
+];
+
+const pages = [
+  [
+    "Replication",
+    "You log a basket in an app. Your phone shows two points, but a friend still sees zero.",
+    "One server accepted the score. The copy nearest your friend hasn’t received that update yet. Sending reads to more copies can reduce load, but the app has to decide how much delay is acceptable.",
+  ],
+  [
+    "Partitioning",
+    "The app covers ten thousand games. One championship game gets half the traffic.",
+    "Splitting scores by game ID keeps one game’s events together. It also sends every update for the championship to the same place. Even a neat distribution of IDs can leave one server doing most of the work.",
+  ],
+  [
+    "Transactions",
+    "Two players try to book the last badminton court at the same time.",
+    "Both see an empty slot. A database can enforce a unique booking for that court and time. Put the reservation and the credit deduction in a single transaction so the player who misses out keeps their credit.",
+  ],
+  [
+    "Unreliable networks",
+    "The booking request times out. Did the court get reserved?",
+    "Silence doesn’t tell you whether the request failed or the confirmation went missing. Give the booking a unique request ID. If the player retries, the service can recognize the same request and return the original result.",
+  ],
+  [
+    "Agreement",
+    "Two servers lose contact, and each thinks it should run the scoreboard.",
+    "If both can declare a winner, fans may get conflicting results. A group of servers can agree on a leader through a quorum. During a split, the side without enough votes may have to wait.",
+  ],
+];
+
+function Reader({ close }: { close: () => void }) {
+  const [page, setPage] = useState(0);
+  const el = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    el.current?.showModal();
+  }, []);
+  return (
+    <dialog className="notes" ref={el} onClose={close} aria-label="DDIA reading notes">
+      <header>
+        <span>DDIA · Part II · Reading notes</span>
+        <button aria-label="Close book" onClick={() => el.current?.close()}>
+          <FiX />
+        </button>
+      </header>
+      <article key={page}>
+        <div>
+          <small>Chapter {page + 5}</small>
+          <h2 className="display">{pages[page][0]}</h2>
+          <p>{pages[page][1]}</p>
+        </div>
+        <div>
+          <p>{pages[page][2]}</p>
+          <a
+            href="https://www.oreilly.com/library/view/designing-data-intensive-applications/9781491903063/part02.html"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Read Part II on O’Reilly ↗
+          </a>
+        </div>
+      </article>
+      <footer>
+        <button aria-label="Previous page" disabled={!page} onClick={() => setPage(page - 1)}>
+          <FiArrowLeft />
+        </button>
+        {page + 1} / {pages.length}
+        <button aria-label="Next page" disabled={page === pages.length - 1} onClick={() => setPage(page + 1)}>
+          <FiArrowRight />
+        </button>
+      </footer>
+    </dialog>
+  );
+}
+
+export function Interests() {
+  const [index, setIndex] = useState<number | null>(null);
+  const [hover, setHover] = useState<Interest | null>(null);
+  const [status, setStatus] = useState("");
+  const [power, setPower] = useState(60);
+  const [reading, setReading] = useState(false);
+  const [ready, setReady] = useState<boolean | null>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useRef<ReturnType<typeof courtScene>>();
+  const current = index === null ? null : interests[index];
+  const name = current?.name ?? null;
+  const action = name === "Basketball" ? "Shoot" : name === "Badminton" ? "Hit shuttle" : "Spin model";
+  useEffect(() => {
+    let disposed = false;
+    import("./courtScene")
+      .then(({ courtScene }) => {
+        if (disposed || !canvas.current) return;
+        scene.current = courtScene(canvas.current, setStatus);
+        setReady(!!scene.current);
+      })
+      .catch(() => setReady(false));
+    return () => {
+      disposed = true;
+      scene.current?.dispose();
+    };
+  }, []);
+  useEffect(() => {
+    scene.current?.select(name);
+  }, [name, ready]);
+  useEffect(() => {
+    scene.current?.hover(hover);
+  }, [hover]);
+  useEffect(() => {
+    const back = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !document.querySelector(".guide-chat")) setIndex(null);
+    };
+    window.addEventListener("keydown", back);
+    return () => window.removeEventListener("keydown", back);
+  }, []);
+  function choose(i: number) {
+    setHover(null);
+    if (interests[i].name === "DDIA") setReading(true);
+    else setIndex(i);
+  }
+  function target(i: number, x?: number, y?: number, w?: number, h?: number) {
+    const item = interests[i];
+    const pos = spots[item.name];
+    return (
+      <button
+        key={item.name + (x ?? "")}
+        className="court-object"
+        data-label={item.label}
+        aria-label={item.label}
+        style={{
+          left: (((x ?? pos[0]) + 21) / 42) * 100 + "%",
+          top: ((14 - (y ?? pos[1])) / 28) * 100 + "%",
+          width: ((w ?? pos[3]) / 42) * 100 + "%",
+          height: ((h ?? pos[4]) / 28) * 100 + "%",
+        }}
+        onMouseEnter={() => setHover(item.name)}
+        onMouseLeave={() => setHover(null)}
+        onFocus={() => setHover(item.name)}
+        onBlur={() => setHover(null)}
+        onClick={() => choose(i)}
+      >
+        <span>{item.name === "DDIA" ? "Read DDIA notes" : item.label}</span>
+      </button>
+    );
+  }
+  return (
+    <>
+      <section className="about-intro">
+        <div className="about-bio">
+          <p className="eyebrow flex items-center gap-3">
+            <span className="sigil" />
+            Raymond Lin
+          </p>
+          <h1 className="display">{current ? current.title : "About me"}</h1>
+          {current ? (
+            <>
+              <p>{current.copy}</p>
+              <button className="action" onClick={() => setIndex(null)}>
+                <FiArrowLeft />
+                Back to court
+              </button>
+            </>
+          ) : (
+            <>
+              <p>
+                I’m a Computer Science Honors student at Stony Brook University. I’m into AI, machine
+                learning, software engineering, and building data-intensive applications.
+              </p>
+              <p>
+                I’m reading Part II of <em>Designing Data-Intensive Applications</em>. When I close my laptop,
+                I like to play badminton and basketball.
+              </p>
+              <p className="scene-hint">Pick an object to explore. Try the ball, racket, or book.</p>
+            </>
+          )}
+        </div>
+        <div className="object-stage">
+          <div className="court-canvas" data-fallback={ready === false}>
+            <canvas width={840} height={560} ref={canvas} />
+            {!current ? (
+              <>
+                {interests.map((_, i) => target(i))}
+                {ready && target(6, 15, 5, 11, 12)}
+                {ready && target(5, -5.5, -8.6, 11, 7)}
+              </>
+            ) : (
+              <button
+                aria-label={action + " in 3D"}
+                className="play-surface"
+                onPointerMove={(e) => {
+                  if (e.pointerType === "mouse") {
+                    const r = e.currentTarget.getBoundingClientRect();
+                    scene.current?.aim(((e.clientX - r.left) / r.width) * 2 - 1);
+                  }
+                }}
+                onPointerLeave={() => scene.current?.aim(0)}
+                onClick={() => scene.current?.act(power)}
+              />
+            )}
+          </div>
+          {current && ready && (
+            <>
+              <div className="court-controls">
+                {name === "Basketball" && (
+                  <label>
+                    Power {power}%
+                    <input
+                      type="range"
+                      aria-label="Shot power"
+                      min="35"
+                      max="100"
+                      value={power}
+                      onChange={(e) => setPower(Number(e.target.value))}
+                    />
+                  </label>
+                )}
+                <button onClick={() => scene.current?.act(power)}>{action}</button>
+              </div>
+              <p role="status">{status}</p>
+            </>
+          )}
+        </div>
+      </section>
+      {reading && <Reader close={() => setReading(false)} />}
+    </>
+  );
+}

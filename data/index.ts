@@ -1,4 +1,5 @@
 export const navItems = [
+  { name: "about", link: "/about" },
   { name: "experience", link: "/experience" },
   { name: "projects", link: "/projects" },
 ];

@@ -16,7 +16,7 @@ export function Nav() {
           className="display flex shrink-0 items-center gap-2 text-lg text-ink transition-colors hover:text-amber sm:text-[1.4rem]"
         >
           <span className="brand-mark" aria-hidden><span className="sigil" /></span>
-          <span className="hidden min-[350px]:inline">Raymond<span className="hidden min-[390px]:inline"> Lin</span></span>
+          <span className="hidden min-[410px]:inline">Raymond<span className="hidden min-[460px]:inline"> Lin</span></span>
         </Link>
         <ul className="flex items-center gap-3 sm:gap-7">
           {navItems.map((item) => (

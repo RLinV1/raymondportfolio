@@ -1,0 +1,317 @@
+.courtside {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: -1;
+  overflow: hidden;
+  height: clamp(630px, 51vw, 850px);
+  background: linear-gradient(#8ac3e2 0%, #cfe6eb 40%, #ffe0b3 67%, #9cbacc 80%);
+  color: #40638e;
+}
+.dark .courtside {
+  background: linear-gradient(#080f21 0%, #192e56 35%, #645882 61%, #ed9977 73%);
+  color: #92def8;
+}
+.skyline {
+  width: 100%;
+  height: 100%;
+  opacity: 0.78;
+}
+.courtside::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgb(var(--ground) / 0.96), rgb(var(--ground) / 0.78) 34%, transparent 70%),
+    linear-gradient(transparent 66%, rgb(var(--ground) / 0.48) 84%, rgb(var(--ground)));
+}
+.about-page {
+  color: rgb(var(--ink));
+}
+.about-intro {
+  padding-top: clamp(6.25rem, 9vw, 9rem);
+  display: grid;
+  grid-template-columns: 39% 60%;
+  gap: 1%;
+  min-height: clamp(630px, 51vw, 850px);
+  padding-bottom: 52px;
+  align-items: center;
+}
+.about-bio h1 {
+  font-size: clamp(3.5rem, 6.4vw, 6rem);
+  line-height: 1.1;
+  margin: 14px 0 24px;
+}
+.about-bio p:not(.eyebrow) {
+  max-width: 31rem;
+  font-size: clamp(16px, 1.32vw, 19px);
+  line-height: 1.65;
+  margin: 14px 0;
+}
+.about-bio p:last-child {
+  color: rgb(var(--ink-mid));
+}
+.object-stage {
+  min-width: 0;
+  text-align: center;
+}
+.court-canvas {
+  display: grid;
+  width: 100%;
+  place-items: center;
+}
+.court-canvas > * {
+  grid-area: 1 / 1;
+}
+.court-canvas canvas {
+  width: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 12px 12px #04153550);
+}
+.court-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 48px;
+}
+.court-controls button,
+.court-controls label {
+  background: rgb(var(--panel) / 0.95);
+  border: 1px solid rgb(var(--sage) / 0.25);
+  border-radius: 14px;
+  color: rgb(var(--ink));
+  font-size: 14px;
+  font-weight: 500;
+}
+.court-controls button {
+  padding: 12px 24px;
+}
+.court-controls label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.court-controls input {
+  width: 7rem;
+  accent-color: rgb(var(--sage));
+}
+.object-stage [role="status"] {
+  height: 1.8rem;
+  font-size: 14px;
+  line-height: 1.8rem;
+  color: rgb(var(--ink));
+}
+.object-stage [role="status"]:not(:empty) {
+  margin: 5px auto -5px;
+  padding-inline: 14px;
+  width: fit-content;
+  border-radius: 12px;
+  background: rgb(var(--panel) / 0.93);
+}
+.notes {
+  width: min(850px, 94vw);
+  margin: auto;
+  color: #27384d;
+  background: #f8f1dc;
+  border: 6px solid #ad484a;
+  border-radius: 12px;
+  box-shadow: 0 18px 55px #0008;
+}
+.notes::backdrop {
+  background: #051025c9;
+}
+.notes header,
+.notes footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 18px;
+  font-size: 14px;
+}
+.notes button {
+  padding: 12px;
+}
+.notes button:disabled {
+  opacity: 0.3;
+}
+.notes article {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: linear-gradient(90deg, #fff9e8 46%, #d5cab0 50%, #fff9e8 54%);
+}
+.notes article div {
+  padding: clamp(20px, 4vw, 46px);
+  font:
+    19px/1.6 Georgia,
+    serif;
+}
+.notes article div:first-child {
+  border-right: 1px solid #b2a384;
+}
+.notes h2 {
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 10px 0 22px;
+}
+.notes a {
+  display: inline-flex;
+  text-decoration: underline;
+  margin-top: 20px;
+  font: 14px var(--font-sans);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .night-nodes {
+    animation: flicker 6s ease-in-out infinite alternate;
+  }
+  @keyframes flicker {
+    from {
+      opacity: 0.35;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 0.95;
+      transform: translateY(2px);
+    }
+  }
+  .notes article {
+    transform-origin: center;
+    animation: flip-page 0.32s ease-out;
+  }
+  @keyframes flip-page {
+    from {
+      transform: perspective(800px) rotateY(-13deg);
+      opacity: 0.5;
+    }
+  }
+}
+@media (max-width: 800px) {
+  .about-intro {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding-top: 90px;
+    min-height: auto;
+  }
+  .about-bio h1 {
+    font-size: 44px;
+    margin: 8px 0;
+  }
+  .about-bio p:not(.eyebrow) {
+    max-width: 100%;
+    font-size: 15px;
+    line-height: 1.55;
+    margin: 8px 0;
+  }
+  .object-stage {
+    width: min(106%, 560px);
+    margin: auto;
+  }
+  .courtside {
+    height: 740px;
+  }
+  .courtside::after {
+    background: linear-gradient(
+      rgb(var(--ground) / 0.95),
+      rgb(var(--ground) / 0.79) 40%,
+      transparent 63%,
+      rgb(var(--ground))
+    );
+  }
+  .court-controls input {
+    width: 64px;
+  }
+  .court-controls button {
+    padding: 10px 15px;
+  }
+  .notes article {
+    grid-template-columns: 1fr;
+    background: #fff9e8;
+  }
+  .notes article div {
+    font-size: 17px;
+  }
+  .notes article div:first-child {
+    border: 0;
+    padding-bottom: 0;
+  }
+}
+.about-page {
+  max-width: 84rem;
+}
+.about-bio .scene-hint:not(.eyebrow) {
+  font-size: 14px;
+  color: rgb(var(--sage));
+}
+.about-intro:has(.play-surface) h1 {
+  font-size: clamp(32px, 4vw, 58px);
+  overflow-wrap: anywhere;
+}
+.court-canvas {
+  position: relative;
+  isolation: isolate;
+}
+.court-object,
+.play-surface {
+  position: absolute;
+  touch-action: manipulation;
+}
+.play-surface {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.court-object {
+  transform: translate(-50%, -50%);
+  border-radius: 32%;
+  cursor: pointer;
+}
+.court-object span {
+  position: absolute;
+  bottom: 96%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: rgb(var(--ink));
+  pointer-events: none;
+  font-weight: 600;
+  font-size: 13px;
+  background: rgb(var(--panel));
+  padding: 6px 12px;
+  border-radius: 8px;
+  opacity: 0;
+  border: 1px solid var(--line);
+}
+.court-object:is(:hover, :focus-visible) span,
+.court-canvas[data-fallback="true"] span {
+  opacity: 1;
+}
+.court-object[data-label="Basketball"] span {
+  left: 35%;
+}
+.court-canvas[data-fallback="true"] span {
+  font-size: 11px;
+  padding: 3px;
+  bottom: 40%;
+}
+.court-controls button:hover {
+  border-color: rgb(var(--sage));
+}
+@media (max-width: 800px) {
+  .object-stage {
+    width: min(100%, 560px);
+  }
+  .court-object span {
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  .court-canvas {
+    width: 108%;
+    margin-left: -4%;
+  }
+  .about-intro:has(.play-surface) h1 {
+    font-size: 34px;
+  }
+}
