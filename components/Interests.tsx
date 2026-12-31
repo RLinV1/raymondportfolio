@@ -41,13 +41,13 @@ const interests: { name: Interest; title: string; label: string; copy: string }[
     name: "Badminton",
     title: "Badminton",
     label: "Badminton",
-    copy: "Away from the keyboard, I like playing badminton. Start a rally, then hit the shuttle again as it drops back toward the strings.",
+    copy: "I like playing badminton after coding. You’re on the left. Click or tap to serve, then swing as the shuttle reaches your racket. Time it well for a smash. First to three wins.",
   },
   {
     name: "Basketball",
     title: "Basketball",
     label: "Basketball",
-    copy: "Basketball is another way I like to spend time away from the screen. Adjust your shot power and shoot. Each basket moves you to a new spot on the court.",
+    copy: "I like shooting hoops between study sessions. Drag the ball toward the rim and release to shoot. Each basket moves you to a new spot.",
   },
 ];
 
@@ -123,11 +123,16 @@ function Reader({ close }: { close: () => void }) {
   );
 }
 
+function courtPoint(e: React.PointerEvent<HTMLButtonElement>): [number, number] {
+  const r = e.currentTarget.getBoundingClientRect();
+  return [((e.clientX - r.left) * 42) / r.width - 21, 14 - ((e.clientY - r.top) * 28) / r.height];
+}
+
 export function Interests() {
   const [index, setIndex] = useState<number | null>(null);
   const [hover, setHover] = useState<Interest | null>(null);
   const [status, setStatus] = useState("");
-  const [power, setPower] = useState(60);
+
   const [reading, setReading] = useState(false);
   const [ready, setReady] = useState<boolean | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -236,35 +241,53 @@ export function Interests() {
               <button
                 aria-label={action + " in 3D"}
                 className="play-surface"
+                data-ball={name === "Basketball"}
+                aria-description={
+                  name === "Basketball"
+                    ? "Drag from the ball to the rim, or use the left and right arrows to aim and Enter to shoot."
+                    : undefined
+                }
+                onPointerDown={(e) => {
+                  if (name !== "Basketball" || !e.isPrimary || e.button !== 0) return;
+                  if (scene.current?.drag(...courtPoint(e))) e.currentTarget.setPointerCapture(e.pointerId);
+                }}
                 onPointerMove={(e) => {
-                  if (e.pointerType === "mouse") {
-                    const r = e.currentTarget.getBoundingClientRect();
-                    scene.current?.aim(((e.clientX - r.left) / r.width) * 2 - 1);
+                  if (name === "Basketball") {
+                    if (e.currentTarget.hasPointerCapture(e.pointerId)) scene.current?.move(...courtPoint(e));
+                  } else if (e.pointerType === "mouse" && name !== "Badminton") {
+                    scene.current?.aim(courtPoint(e)[0] / 21);
                   }
                 }}
-                onPointerLeave={() => scene.current?.aim(0)}
-                onClick={() => scene.current?.act(power)}
+                onPointerLeave={() => {
+                  if (name !== "Basketball" && name !== "Badminton") scene.current?.aim(0);
+                }}
+                onPointerUp={(e) => {
+                  if (name === "Basketball" && e.currentTarget.hasPointerCapture(e.pointerId)) {
+                    scene.current?.move(...courtPoint(e));
+                    scene.current?.release();
+                  }
+                }}
+                onLostPointerCapture={() => scene.current?.release(true)}
+                onKeyDown={(e) => {
+                  if (name !== "Basketball") return;
+                  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+                    e.preventDefault();
+                    scene.current?.adjust(e.key === "ArrowLeft" ? -1 : 1);
+                  }
+                }}
+                onClick={(e) => {
+                  if (name !== "Basketball" || !e.detail) scene.current?.act();
+                }}
               />
             )}
           </div>
           {current && ready && (
             <>
-              <div className="court-controls">
-                {name === "Basketball" && (
-                  <label>
-                    Power {power}%
-                    <input
-                      type="range"
-                      aria-label="Shot power"
-                      min="35"
-                      max="100"
-                      value={power}
-                      onChange={(e) => setPower(Number(e.target.value))}
-                    />
-                  </label>
-                )}
-                <button onClick={() => scene.current?.act(power)}>{action}</button>
-              </div>
+              {name !== "Basketball" && (
+                <div className="court-controls">
+                  <button onClick={() => scene.current?.act()}>{action}</button>
+                </div>
+              )}
               <p role="status">{status}</p>
             </>
           )}

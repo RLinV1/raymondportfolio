@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FiCheck, FiCode, FiTrendingUp, FiBriefcase, FiPlay } from "react-icons/fi";
+import { FiBookmark, FiSliders, FiCheck, FiCode, FiTrendingUp, FiBriefcase, FiPlay } from "react-icons/fi";
 
 function HireLoop() {
   const roles = [
@@ -9,6 +9,7 @@ function HireLoop() {
     ["Platform engineer", "Docker", "Go", "Python"],
   ];
   const [skills, setSkills] = useState(["React", "TypeScript", "Python"]);
+  const [editing, setEditing] = useState(false);
   const [tracker, setTracker] = useState(false);
   const [saved, setSaved] = useState<Record<string, string>>({});
   const toggle = (skill: string) =>
@@ -20,79 +21,84 @@ function HireLoop() {
       score: Math.round((100 * reqs.filter((s) => skills.includes(s)).length) / reqs.length),
     }))
     .sort((a, b) => b.score - a.score);
+  const count = Object.keys(saved).length;
   return (
-    <>
-      <div className="demo-chips">
+    <div className="hireloop">
+      <div className="hire-tabs">
         <button aria-pressed={!tracker} onClick={() => setTracker(false)}>
-          Job matches
+          Matches
         </button>
         <button aria-pressed={tracker} onClick={() => setTracker(true)}>
-          Tracker ({Object.keys(saved).length})
+          Tracker ({count})
         </button>
       </div>
       {tracker ? (
         <>
           <h2>My applications</h2>
-          {!Object.keys(saved).length && <p>Save a job from your matches to start tracking it.</p>}
+          {!count && <p>Bookmark a match to track it here.</p>}
           {Object.entries(saved).map(([role, stage]) => (
-            <div className="match-row" key={role}>
-              <strong className="col-span-2">{role}</strong>
-              <div className="demo-chips" style={{ background: "transparent", overflow: "visible" }}>
-                {["Saved", "Applied", "Interview", "Offer"].map((s) => (
-                  <button
-                    key={s}
-                    aria-pressed={stage === s}
-                    onClick={() => setSaved({ ...saved, [role]: s })}
-                  >
-                    {s}
-                  </button>
-                ))}
-                <button
-                  onClick={() => {
-                    const next = { ...saved };
-                    delete next[role];
-                    setSaved(next);
-                  }}
+            <div className="job-row" key={role}>
+              <div>
+                <strong>{role}</strong>
+                <select
+                  aria-label={role + " stage"}
+                  value={stage}
+                  onChange={(e) => setSaved({ ...saved, [role]: e.target.value })}
                 >
-                  Remove
-                </button>
+                  {["Saved", "Applied", "Interview", "Offer"].map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
               </div>
+              <button
+                onClick={() =>
+                  setSaved(Object.fromEntries(Object.entries(saved).filter(([key]) => key !== role)))
+                }
+                aria-label={"Remove " + role}
+              >
+                Remove
+              </button>
             </div>
           ))}
         </>
       ) : (
         <>
-          <h2>Find your next role</h2>
-          <p>Pick skills to update your sample résumé and job matches.</p>
-          <div className="demo-chips">
-            {Array.from(new Set(roles.flatMap((r) => r.slice(1)))).map((s) => (
-              <button key={s} aria-pressed={skills.includes(s)} onClick={() => toggle(s)}>
-                {skills.includes(s) && <FiCheck />}
-                {s}
-              </button>
-            ))}
+          <div className="job-heading">
+            <h2>Top matches</h2>
+            <button aria-expanded={editing} onClick={() => setEditing(!editing)}>
+              <FiSliders /> {editing ? "Done" : "Skills (" + skills.length + ")"}
+            </button>
           </div>
-          <div className="match-list">
-            {matches.map(({ role, reqs, score }) => (
-              <div className="match-row" key={role}>
-                <strong>{role}</strong>
-                <b>{score}%</b>
-                <small>{reqs.join(" · ")}</small>
-                <div>
-                  <span style={{ width: score + "%" }} />
-                </div>
-                <button
-                  className="col-span-2"
-                  onClick={() => (saved[role] ? setTracker(true) : setSaved({ ...saved, [role]: "Saved" }))}
-                >
-                  {saved[role] ? "View in tracker →" : "Save job"}
+          {editing && (
+            <div className="demo-chips">
+              {Array.from(new Set(roles.flatMap((r) => r.slice(1)))).map((s) => (
+                <button key={s} aria-pressed={skills.includes(s)} onClick={() => toggle(s)}>
+                  {skills.includes(s) && <FiCheck />}
+                  {s}
                 </button>
+              ))}
+            </div>
+          )}
+          {matches.map(({ role, reqs, score }) => (
+            <div className="job-row" key={role}>
+              <div>
+                <strong>{role}</strong>
+                <small>{reqs.join(" · ")}</small>
               </div>
-            ))}
-          </div>
+              <b>{score}%</b>
+              <button
+                className="bookmark"
+                aria-label={(saved[role] ? "View in tracker" : "Save job") + " · " + role}
+                title={saved[role] ? "View in tracker" : "Save job"}
+                onClick={() => (saved[role] ? setTracker(true) : setSaved({ ...saved, [role]: "Saved" }))}
+              >
+                <FiBookmark fill={saved[role] ? "currentColor" : "none"} />
+              </button>
+            </div>
+          ))}
         </>
       )}
-    </>
+    </div>
   );
 }
 
@@ -471,7 +477,7 @@ export function Demo({ title }: { title: string }) {
             <FiPlay />
           )}
           {title}
-          <small>Sample demo</small>
+          <small>Demo</small>
         </header>
         {title === "HireLoop" ? (
           <HireLoop />

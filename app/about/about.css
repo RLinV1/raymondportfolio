@@ -76,8 +76,7 @@
   gap: 12px;
   min-height: 48px;
 }
-.court-controls button,
-.court-controls label {
+.court-controls button {
   background: rgb(var(--panel) / 0.95);
   border: 1px solid rgb(var(--sage) / 0.25);
   border-radius: 14px;
@@ -87,17 +86,6 @@
 }
 .court-controls button {
   padding: 12px 24px;
-}
-.court-controls label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  padding: 10px 12px;
-  font-size: 13px;
-}
-.court-controls input {
-  width: 7rem;
-  accent-color: rgb(var(--sage));
 }
 .object-stage [role="status"] {
   height: 1.8rem;
@@ -220,9 +208,6 @@
       rgb(var(--ground))
     );
   }
-  .court-controls input {
-    width: 64px;
-  }
   .court-controls button {
     padding: 10px 15px;
   }
@@ -314,4 +299,17 @@
   .about-intro:has(.play-surface) h1 {
     font-size: 34px;
   }
+}
+.play-surface[data-ball="true"] {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.play-surface[data-ball="true"]:active {
+  cursor: grabbing;
+}
+.play-surface:focus-visible {
+  outline: 2px solid rgb(var(--sage));
+  border-radius: 16px;
 }

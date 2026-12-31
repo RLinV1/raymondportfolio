@@ -238,30 +238,6 @@
   margin-left: auto;
   background: #5a4fd6;
 }
-.match-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  padding: 13px 14px;
-  margin: 8px 0;
-  border-radius: 12px;
-  background: white;
-  border: 1px solid #e0e5ef;
-}
-.match-row small,
-.match-row div {
-  grid-column: span 2;
-}
-.match-row div {
-  background: #ecedf7;
-  margin-top: 11px;
-  border-radius: 4px;
-  overflow: hidden;
-}
-.match-row span {
-  display: block;
-  height: 5px;
-  background: var(--accent);
-}
 .sample-app pre,
 .test-result {
   border-radius: 10px;
@@ -281,9 +257,6 @@
   accent-color: var(--accent);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .match-row span {
-    transition: width 250ms ease;
-  }
   @keyframes desk-open {
     from {
       opacity: 0.35;
@@ -356,10 +329,6 @@
 .sample-app .demo-primary {
   background: #5348ce;
   color: white;
-}
-.sample-app .match-row button {
-  margin-top: 12px;
-  justify-self: start;
 }
 .sample-app header small {
   text-align: right;
@@ -669,9 +638,6 @@
   .sample-app header small {
     font-size: 10px;
   }
-  .sample-app .match-row {
-    padding: 9px;
-  }
   .sample-app h2 {
     font-size: 18px;
   }
@@ -683,16 +649,94 @@
   .sample-app section {
     max-width: 820px;
   }
-  .sample-app .match-list {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .sample-app .match-row {
-    margin: 0;
-  }
   .sample-app h2 {
     font-size: 27px;
     margin-top: 18px;
+  }
+}
+.sample-app[data-app="HireLoop"] {
+  background: white;
+}
+.hire-tabs,
+.job-heading,
+.job-row,
+.job-heading button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hire-tabs {
+  margin: 14px 0 20px;
+  gap: 22px;
+  border-bottom: 1px solid #e7e9f2;
+}
+.sample-app .hire-tabs button {
+  border: none;
+  padding: 10px 0;
+  color: #5e6681;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+}
+.sample-app .hire-tabs button[aria-pressed="true"] {
+  border-color: var(--accent);
+  font-weight: 650;
+}
+.job-heading,
+.job-row {
+  justify-content: space-between;
+}
+.sample-app .job-heading h2 {
+  margin: 0;
+}
+.sample-app .job-heading button {
+  background: #f2f1fd;
+  border: 0;
+  color: var(--accent);
+  padding: 9px;
+  font-size: 12px;
+  gap: 5px;
+}
+.job-row {
+  padding-block: 17px;
+  border-bottom: 1px solid #e7e9f2;
+  gap: 4px;
+}
+.job-row > div {
+  flex: 1;
+  display: grid;
+  gap: 5px;
+  justify-items: start;
+}
+.job-row small {
+  font-size: 12px;
+  color: #636c86;
+  line-height: 1.45;
+}
+.job-row strong {
+  font-size: clamp(14px, 3cqw, 17px);
+  letter-spacing: -0.025em;
+}
+.job-row b {
+  font-size: 13px;
+  font-weight: 600;
+}
+.sample-app .job-row .bookmark {
+  display: grid;
+  place-items: center;
+  border: 0;
+  width: 40px;
+  height: 44px;
+  font-size: 18px;
+  margin-right: -8px;
+}
+.sample-app .job-row .bookmark:hover {
+  background: #f2f1fd;
+}
+@container (width < 280px) {
+  .sample-app .job-heading h2 {
+    font-size: 16px;
+  }
+  .job-row small {
+    font-size: 11px;
   }
 }
