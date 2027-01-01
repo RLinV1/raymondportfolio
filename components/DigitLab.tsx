@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { infer, pad as surface, type ControlProps } from "./labState";
+import { infer, pad as desktopPad, phonePad, phoneQuery, type ControlProps } from "./labState";
 import { samples } from "./digits.json";
 
 type Point = [number, number];
@@ -35,6 +35,14 @@ function rasterize(strokes: Point[][]) {
 }
 
 export function DigitLab({ show }: ControlProps) {
+  const [surface, setSurface] = useState(desktopPad);
+  useEffect(() => {
+    const mobile = matchMedia(phoneQuery);
+    const resize = () => setSurface(mobile.matches ? phonePad : desktopPad);
+    resize();
+    mobile.addEventListener("change", resize);
+    return () => mobile.removeEventListener("change", resize);
+  }, []);
   const [sample, setSample] = useState(3);
   const [input, setInput] = useState<number[] | null>(samples[3]);
   const [drawing, setDrawing] = useState(false);
@@ -98,12 +106,12 @@ export function DigitLab({ show }: ControlProps) {
 
   return (
     <div className="digit-lab">
-      <div className="lab-surface">
+      <div className="lab-surface" style={{ aspectRatio: "42 / " + surface.height }}>
         <canvas
           ref={pad}
           style={{
             left: ((21 + surface.x - surface.side / 2) / 42) * 100 + "%",
-            top: ((14 - surface.side / 2) / 28) * 100 + "%",
+            top: (0.5 - (surface.y + surface.side / 2) / surface.height) * 100 + "%",
             width: (surface.side / 42) * 100 + "%",
           }}
           width="180"

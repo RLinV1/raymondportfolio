@@ -19,7 +19,7 @@ const interests: { name: Interest; title: string; label: string; copy: string }[
     name: "Network",
     title: "Machine learning",
     label: "ML",
-    copy: "I’m curious about how machines learn from examples. Draw a digit on the left grid and watch a small neural network turn 64 pixels into ten scores. The brightest nodes are the most active.",
+    copy: "I’m curious about how machines learn from examples. Draw a digit on the grid to see which neurons light up and how the network scores each number.",
   },
   {
     name: "Languages",
@@ -198,6 +198,8 @@ export function Interests() {
               (from.y - to.y) +
               "px) scale(" +
               from.width / to.width +
+              ", " +
+              from.height / to.height +
               ")",
           },
           { transform: "none" },

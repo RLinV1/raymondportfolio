@@ -18,7 +18,7 @@ import { makeModel, type Interest } from "./models";
 import { computer, robot } from "./deskObjects";
 import { network, shards } from "./dataObjects";
 import { ease, type Exhibit } from "./techParts";
-import { infer, isLab, type Display } from "./labState";
+import { infer, isLab, phonePad, phoneQuery, type Display } from "./labState";
 import { samples } from "./digits.json";
 import { spots } from "./courtLayout";
 
@@ -48,6 +48,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
     "AI & Machine Learning": robot,
   };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const phone = matchMedia(phoneQuery);
   renderer.setSize(840, 560, false);
   // The focused camera sees exactly 42 by 28 local units at the end of the move.
   const zooms: Record<Interest, number> = {
@@ -155,6 +156,14 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   const duration = 720;
   const moving = () => (entering ? progress < 1 : progress > 0);
 
+  function resizeScene() {
+    const stacked = phone.matches && entering && focus?.name === "Network";
+    const w = stacked ? 630 : 840;
+    const h = stacked ? phonePad.height * 15 : 560;
+    if (canvas.width !== w || canvas.height !== h) renderer.setSize(w, h, false);
+    schedule();
+  }
+
   function select(next: Interest | null, done: () => void, point?: [number, number]) {
     hover = null;
     settled = done;
@@ -171,6 +180,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
       start = previousTick;
     }
     if (!focus || reduced.matches) progress = entering ? 1 : 0;
+    resizeScene();
     draw(0);
     schedule();
   }
@@ -197,6 +207,9 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
     const zoom = (focus?.zoom ?? 1) ** f;
     // Compensate for magnification so even edge objects track directly to screen center.
     camera.zoom = zoom;
+    const stacked = phone.matches && focus?.name === "Network" ? f : 0;
+    camera.top = 14 + (phonePad.height / 2 - 14) * stacked;
+    camera.bottom = -camera.top;
     camera.position.x = anchor.x * (1 - (1 - f) / zoom);
     camera.position.y = anchor.y * (1 - (1 - f) / zoom);
     camera.updateProjectionMatrix();
@@ -281,6 +294,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
   observer.observe(canvas);
   document.addEventListener("visibilitychange", schedule);
   reduced.addEventListener("change", schedule);
+  phone.addEventListener("change", resizeScene);
   games.reset(null);
   draw(0);
   return {
@@ -320,6 +334,7 @@ export function courtScene(canvas: HTMLCanvasElement, report: (status: string) =
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", schedule);
       reduced.removeEventListener("change", schedule);
+      phone.removeEventListener("change", resizeScene);
       scene.traverse((obj) => {
         if (obj instanceof InstancedMesh) obj.dispose();
         if (obj instanceof Mesh || obj instanceof LineSegments) {

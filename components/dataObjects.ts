@@ -15,7 +15,7 @@ import {
   Color,
 } from "three";
 import { box, screen, navy, steel, ice, mint, coral, ease, type Exhibit } from "./techParts";
-import { slots, tokens, owner, pad, count, movingTokens } from "./labState";
+import { slots, tokens, owner, pad, phonePad, phoneQuery, count, movingTokens } from "./labState";
 
 export function shards(): Exhibit {
   const group = new Group(),
@@ -109,11 +109,14 @@ export function shards(): Exhibit {
 
 export function network(): Exhibit {
   const group = new Group();
+  const board = new Group();
+  group.add(board);
+  const phone = matchMedia(phoneQuery);
   // Keep the bezel parallel to the grid so it never cuts through the cell gaps.
-  box(group, steel, pad.x, 0, -1.5, 13.6, 13.6, 2.4);
-  box(group, navy, pad.x, 0, 0, 12.8, 12.8, 0.45);
+  box(board, steel, 0, 0, -1.5, 13.6, 13.6, 2.4);
+  box(board, navy, 0, 0, 0, 12.8, 12.8, 0.45);
   const pixels = new InstancedMesh(new BoxGeometry(1.34, 1.34, 0.65), new MeshBasicMaterial(), 64);
-  group.add(pixels);
+  board.add(pixels);
   const matrix = new Matrix4();
   const units = Array.from({ length: 16 }, (_, i) => box(group, steel, 0, 0, 0, 1.3, 1.3, 1.3));
   const outputs = Array.from({ length: 10 }, (_, i) => {
@@ -149,16 +152,25 @@ export function network(): Exhibit {
         texture.needsUpdate = true;
       });
     },
-    draw(age, time, aim, still) {
+    draw(age, time, aim, still, focus) {
+      // Reflow the same meshes during the zoom, keeping the input square on phones.
+      const stack = phone.matches ? focus : 0;
+      const mix = (wide: number, narrow: number) => wide + (narrow - wide) * stack;
+      board.position.set(mix(pad.x, phonePad.x), mix(pad.y, phonePad.y), 0);
+      const size = mix(1, phonePad.side / pad.side);
+      board.scale.set(size, size, 1);
+      outputs.forEach(({ cube, label }, i) => {
+        const x = ((i % 5) - 2) * 8.4;
+        const y = mix(10.8 - i * 2.4, i < 5 ? -21.2 : -24.8);
+        cube.position.set(mix(12, x - 3), y, 0);
+        label.face.position.set(mix(16.5, x + 1), y, 1);
+        label.face.scale.y = mix(1, 1.25);
+      });
       for (let i = 0; i < 64; i++) {
         const v = values[i] || 0;
         pixels.setMatrixAt(
           i,
-          matrix.makeTranslation(
-            pad.x + ((i % 8) - 3.5) * 1.5,
-            (3.5 - Math.floor(i / 8)) * 1.5,
-            0.56 + v * 0.58,
-          ),
+          matrix.makeTranslation(((i % 8) - 3.5) * 1.5, (3.5 - Math.floor(i / 8)) * 1.5, 0.56 + v * 0.58),
         );
         pixels.setColorAt(i, new Color(0x294565).lerp(new Color(mint), v));
       }
@@ -170,15 +182,16 @@ export function network(): Exhibit {
         const v = levels[i] || 0;
         const a = 0.5 + aim * 0.65 + Math.sin(time * 0.9) * 0.3;
         u.position.set(
-          2 + side * 3.6 * Math.cos(a),
-          (3.5 - Math.floor(i / 2)) * 2.95 + side * 0.52,
+          mix(2 + side * 3.6 * Math.cos(a), (Math.floor(i / 2) - 3.5) * 4.5 + side * 0.4),
+          mix((3.5 - Math.floor(i / 2)) * 2.95 + side * 0.52, -14 + side * 2.3),
           side * 4 * Math.sin(a),
         );
         u.rotation.set(0.42, a, 0.1);
         const glow = ease((age - 0.4) * 4) * v;
         u.material.color.set(steel).lerp(new Color(mint), glow);
         u.scale.setScalar(0.87 + glow * 0.65);
-        const from = new Vector3(-7, (3.5 - (i % 8)) * 1.5, 0);
+        const row = (3.5 - (i % 8)) * 1.5;
+        const from = new Vector3(mix(-7, row * size), mix(row, -8), 0);
         points.push(from, u.position);
         outputs.forEach(({ cube }) => points.push(u.position, cube.position));
         const b = sparks[i],

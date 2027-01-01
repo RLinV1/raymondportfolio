@@ -12,8 +12,10 @@ export type Display =
   | { name: "AI & Machine Learning"; mode: "idle" | "thinking" | "talking" };
 export type ControlProps = { show: (display: Display) => void };
 
-// Both the pointer surface and the 3D input grid use the camera's 42 × 28 units.
-export const pad = { x: -13.5, side: 12 };
+// The touch overlay and the Three.js scene share the same 42-unit-wide projection.
+export const pad = { x: -13.5, y: 0, side: 12, height: 28 };
+export const phonePad = { x: 0, y: 9, side: 30, height: 54 };
+export const phoneQuery = "(max-width: 800px)";
 
 export const slots = [0, 8, 16, 20];
 export const count = 24;
@@ -27,8 +29,9 @@ export function infer(input: number[]) {
   function layer(values: number[], index: number) {
     return weights[index].map((row, i) => row.reduce((sum, w, j) => sum + w * values[j], bias[index][i]));
   }
-  const hidden = layer(input, 0).map((x) => Math.max(0, x));
-  const logits = layer(hidden, 1);
+  const features = layer(input, 0).map((x) => Math.max(0, x));
+  const hidden = layer(features, 1).map((x) => Math.max(0, x));
+  const logits = layer(hidden, 2);
   const peak = Math.max(...logits);
   const scores = logits.map((v) => Math.exp(v - peak));
   const sum = scores.reduce((a, b) => a + b, 0);

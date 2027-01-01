@@ -66,6 +66,7 @@
 }
 .court-canvas canvas {
   width: 100%;
+  aspect-ratio: 3 / 2;
   image-rendering: pixelated;
   filter: drop-shadow(0 12px 12px #04153550);
 }
@@ -177,6 +178,9 @@
   }
 }
 @media (max-width: 800px) {
+  .object-stage[data-lab="Network"] .court-canvas > canvas {
+    aspect-ratio: 7 / 9;
+  }
   .about-intro {
     grid-template-columns: 1fr;
     gap: 4px;

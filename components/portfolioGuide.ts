@@ -89,7 +89,7 @@ function answer(input: string, previous?: string, robot = false): Reply {
       };
     if (/\b(ml|machine learning|neural networks?|digits?)\b/.test(q))
       return {
-        text: "Training adjusts the weights between nodes. Here, bright pixels feed 16 hidden units that score digits 0 through 9.",
+        text: "The network learns from handwritten digits. The 16 nodes you see are its last hidden layer, just before it scores digits 0 through 9.",
         alternatives: [
           "Try drawing a 7 in ML. Each node reacts to a different mix of pixels.",
           "The last layer scores ten choices. The largest score is the network’s guess.",
