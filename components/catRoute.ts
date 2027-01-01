@@ -9,6 +9,29 @@ export function catRoute(host: HTMLDivElement) {
   const world = host.parentElement!;
   const cat = host.querySelector<HTMLElement>(".roaming")!;
   const pads = Array.from(host.querySelectorAll<HTMLButtonElement>(".cat-ledge"));
+  const score = host.querySelector<HTMLElement>(".fish-score")!;
+  const counter = score.querySelector<HTMLElement>("[role=status]")!;
+  const replay = score.querySelector("button")!;
+  const caught = new Set<number>();
+  let fishHeight = 0;
+  function collect(index: number) {
+    if (caught.has(index)) return;
+    caught.add(index);
+    pads[index].setAttribute("data-caught", "");
+    const complete = caught.size === pads.length;
+    host.dataset.score = String(caught.size);
+    score.toggleAttribute("data-complete", complete);
+    counter.textContent = complete ? `All ${pads.length} caught!` : `${caught.size} / ${pads.length} fish`;
+  }
+  function refill() {
+    caught.clear();
+    pads.forEach((pad) => pad.removeAttribute("data-caught"));
+    score.removeAttribute("data-complete");
+    delete host.dataset.score;
+    counter.textContent = "";
+    request(0);
+  }
+  replay.addEventListener("click", refill);
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let route: Spot[] = [];
   let area: Playground;
@@ -57,32 +80,37 @@ export function catRoute(host: HTMLDivElement) {
     const top = (76 - bounds.top - window.scrollY) / px;
     // Short viewports leave less space between the ledges and the heading.
     const ceiling = compact && heading ? (heading.bottom - bounds.top) / px : top;
-    scale = compact ? 0.78 : 1;
-    const highest = Math.max(compact ? 118 : 82, Math.ceil(ceiling + scale * 40 + 13));
+    scale = compact ? 0.66 : 1;
+    const highest = Math.max(compact ? 105 : 78, Math.ceil(ceiling + scale * 40 + 7));
     // Keep the first landing to the left of the cliff, even on narrow desktops.
     const a = compact
       ? Math.max(253, Math.ceil((8 - leftEdge) / px) + 16)
       : Math.max(256, Math.min(264, Math.round((window.innerWidth * 0.5 + 12 - leftEdge) / px)));
     const c = Math.min(387, Math.floor((window.innerWidth - 10 - leftEdge) / px) - (compact ? 16 : 23));
+    const lower = compact ? 138 : 128;
+    const middle = Math.round((a + c) / 2);
+    const width = compact ? 26 : 32;
+    fishHeight = compact ? 10 : 13;
+    host.style.setProperty("--fish-height", fishHeight * px + "px");
     route = [
       home,
       cliff,
-      { x: a, y: Math.max(highest + 3, compact ? 138 : 128) },
-      {
-        x: compact ? Math.min(323, c - 44) : Math.round((a + c) / 2),
-        y: Math.max(highest, compact ? 121 : 101),
-      },
-      { x: c, y: compact ? 137 : highest },
+      { x: a, y: lower },
+      { x: a + 13, y: highest },
+      { x: middle, y: Math.max(compact ? 121 : 101, Math.round((highest + lower) / 2) - 2) },
+      { x: c - (compact ? 12 : 4), y: highest + 4 },
+      { x: compact ? c : c + 6, y: lower - 2 },
     ];
     pads.forEach((pad, i) => {
       const spot = route[i + 2];
       pad.style.left = (spot.x - (compact ? 172 : 0)) * px + "px";
       pad.style.top = spot.y * px + "px";
-      pad.style.width = px * (compact ? 31 : 36) + "px";
+      pad.style.width = px * width + "px";
+      pad.style.setProperty("--fish-delay", -i * 0.7 + "s");
     });
     area = {
       route,
-      halfWidth: compact ? 15.5 : 18,
+      halfWidth: width / 2,
       left: Math.max(251, (8 - leftEdge) / px + 17 * scale),
       right: Math.min(426, (window.innerWidth - 8 - leftEdge) / px - 19 * scale),
       ceiling: ceiling + 40 * scale,
@@ -95,10 +123,13 @@ export function catRoute(host: HTMLDivElement) {
     }
     schedule();
   }
-  function next(to: number) {
+  function next(to: number, requested = false) {
+    // A tap made mid-flight applies to the next jump, never the automatic one in progress.
+    manual = requested;
     const from = departure ?? route[current],
       dest = route[to];
     if (!departure && to === current) {
+      if (manual && current >= 2) collect(current - 2);
       rest();
       return;
     }
@@ -107,6 +138,7 @@ export function catRoute(host: HTMLDivElement) {
     if (reduced.matches) {
       current = goal;
       pose(dest.x, dest.y);
+      if (manual && current >= 2) collect(current - 2);
       rest();
       return;
     }
@@ -115,8 +147,9 @@ export function catRoute(host: HTMLDivElement) {
   function rest() {
     departure = undefined;
     stage("rest");
-    hold = current === 0 ? 10 : manual ? 4 : current === 4 ? 1.8 : current === 1 ? 0.45 : 0.62;
-    if (current === 4) returning = true;
+    const lastPad = current === route.length - 1;
+    hold = current === 0 ? 10 : manual ? 4 : lastPad ? 1.8 : current === 1 ? 0.45 : 0.62;
+    if (lastPad) returning = true;
     if (current === 0) returning = manual = false;
     pads.forEach((pad, i) => (pad.dataset.occupied = String(current === i + 2)));
   }
@@ -126,14 +159,12 @@ export function catRoute(host: HTMLDivElement) {
       player = undefined;
       steering = false;
       delete host.dataset.playing;
-      manual = true;
-      next(to);
+      next(to, true);
       schedule();
       return;
     }
     if (to === current && phase === "rest" && current === 0) return;
-    manual = true;
-    queued = to === current && phase === "rest" ? 0 : to;
+    queued = to === current && phase === "rest" && caught.has(to - 2) ? 0 : to;
     schedule();
   }
   function jump(i: number) {
@@ -150,7 +181,11 @@ export function catRoute(host: HTMLDivElement) {
     const support = player?.support ?? current;
     const index = support < 2 ? (event.key === "ArrowRight" ? 3 : 2) : support + 1;
     request(
-      event.key === "ArrowDown" ? 0 : event.key === "ArrowLeft" ? Math.max(2, index - 2) : Math.min(4, index),
+      event.key === "ArrowDown"
+        ? 0
+        : event.key === "ArrowLeft"
+          ? Math.max(2, index - 2)
+          : Math.min(route.length - 1, index),
     );
   }
   host.addEventListener("keydown", key);
@@ -223,6 +258,13 @@ export function catRoute(host: HTMLDivElement) {
     last = now;
     if (player) {
       const { axis, motion, squash, bob, active } = player.step(dt, area);
+      if (player.support !== 0 && caught.size < pads.length) {
+        for (let i = 0; i < pads.length; i++) {
+          const pad = route[i + 2];
+          const height = player.y - (pad.y - fishHeight);
+          if (Math.abs(player.x - pad.x) <= 14 * scale && height >= -3 && height <= 30 * scale) collect(i);
+        }
+      }
       if (axis) face(axis < 0);
       if (motion !== phase) stage(motion);
       pose(
@@ -240,7 +282,7 @@ export function catRoute(host: HTMLDivElement) {
       if (queued !== undefined) {
         const requested = queued;
         queued = undefined;
-        next(requested);
+        next(requested, true);
       } else if (reduced.matches) {
         return;
       } else if (
@@ -289,6 +331,7 @@ export function catRoute(host: HTMLDivElement) {
       );
       if (t === duration) {
         current = goal;
+        if (manual && current >= 2) collect(current - 2);
         departure = undefined;
         stage("land");
       }
@@ -334,6 +377,7 @@ export function catRoute(host: HTMLDivElement) {
     document.removeEventListener("visibilitychange", resume);
     reduced.removeEventListener("change", resume);
     host.removeEventListener("keydown", key);
+    replay.removeEventListener("click", refill);
     window.removeEventListener("keydown", play);
     window.removeEventListener("keyup", keyUp);
     window.removeEventListener("blur", release);

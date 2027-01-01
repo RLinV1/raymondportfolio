@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiSend, FiX } from "react-icons/fi";
+import { FiRotateCcw, FiSend, FiX } from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { createGuide, welcome, type Answer } from "./portfolioGuide";
 import { catRoute } from "./catRoute";
@@ -25,6 +25,19 @@ function Face({ happy = false }: { happy?: boolean }) {
       <path fill="#ffad9b" d="M11 16h2v1h-2z" />
       <path fill="#614657" d="M3 16h3v1H3zm15 0h3v1h-3z" />
       <path fill="#aeb7cc" d="M10 18h1v1h-1zm3 0h1v1h-1z" />
+    </svg>
+  );
+}
+
+function Fish() {
+  return (
+    <svg viewBox="0 0 16 10" shapeRendering="crispEdges" aria-hidden>
+      <path fill="#703e36" d="M1 4h1V3h2V2h2V1h4v2h1v1h1V3h2V2h2v7h-2V8h-2V7h-1v1H9v1H4V8H2V7H1Z" />
+      <path fill="#ff973c" d="M2 4h2V3h3V2h2v1h1v1h1v1h2V4h1V3h1v5h-1V7h-1V6h-2v1H9v1H4V7H2Z" />
+      <path fill="#ffcf63" d="M2 4h7v1h1v2H3V6H2zm11 1h2v1h-2z" />
+      <path fill="#fff4c5" d="M4 3h4v1H4zM3 6h4v1h2v1H4V7H3z" />
+      <path fill="#30243a" d="M4 4h1v2H4z" />
+      <path fill="#ef692f" d="M7 5h3v1H8v1H7z" />
     </svg>
   );
 }
@@ -53,7 +66,14 @@ export function Cat({ onPet }: { onPet: () => void }) {
         <kbd>A</kbd>
         <kbd>D</kbd> move <kbd>W</kbd> or <kbd>Space</kbd> jump <kbd>S</kbd> drop <kbd>Esc</kbd> auto
       </span>
-      {[1, 2, 3].map((i) => (
+      <div className="fish-score">
+        <Fish />
+        <span role="status" aria-atomic="true" />
+        <button type="button" aria-label="Play again" title="Bring the fish back">
+          <FiRotateCcw />
+        </button>
+      </div>
+      {[1, 2, 3, 4, 5].map((i) => (
         <button
           type="button"
           key={i}
@@ -61,6 +81,9 @@ export function Cat({ onPet }: { onPet: () => void }) {
           aria-label={"Jump to platform " + i}
           title="Jump here"
         >
+          <span className="cat-fish" aria-hidden>
+            <Fish />
+          </span>
           <svg viewBox="0 0 36 12" shapeRendering="crispEdges" aria-hidden>
             <path fill="var(--rock)" d="M1 3h34v3h-3v2h-5v2h-8v2h-7V9H6V7H3V6H1Z" />
             <path fill="var(--edge)" d="M1 3h34v2h-9v2h-4V5H11v1H4V5H1Z" />

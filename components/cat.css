@@ -57,7 +57,7 @@ html:not(.dark) .cat-route {
   pointer-events: auto;
   touch-action: manipulation;
 }
-.cat-ledge svg {
+.cat-ledge > svg {
   width: 100%;
   position: absolute;
   top: 50%;
@@ -66,6 +66,99 @@ html:not(.dark) .cat-route {
 }
 .cat-ledge:is(:hover, :focus-visible) svg {
   filter: brightness(1.24) drop-shadow(0 0 6px #a4f9ff70);
+}
+.cat-fish {
+  position: absolute;
+  width: 40%;
+  left: 30%;
+  top: calc(50% - var(--fish-height));
+  transform: translateY(-50%);
+  filter: drop-shadow(0 0 5px #ffbe524d);
+}
+.cat-fish svg {
+  width: 100%;
+}
+.cat-ledge:nth-of-type(even) .cat-fish {
+  transform: translateY(-50%) scaleX(-1);
+}
+.cat-ledge[data-caught] .cat-fish {
+  pointer-events: none;
+  opacity: 0;
+}
+.fish-score {
+  position: absolute;
+  top: 76%;
+  left: calc((320 - var(--lake-crop-x)) / var(--lake-width) * 100%);
+  transform: translate(-50%, -50%);
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--ink));
+  background: rgb(var(--panel) / 0.9);
+  border-radius: 8px;
+}
+.fish-score > svg {
+  width: 23px;
+}
+.cat-route:not([data-score]) .fish-score,
+.fish-score:not([data-complete]) button {
+  display: none;
+}
+.fish-score button {
+  pointer-events: auto;
+  padding: 9px;
+  margin: -5px -6px -5px -3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cat-ledge:not([data-caught]) .cat-fish svg {
+    animation: fish-bob 2s ease-in-out infinite alternate;
+    animation-delay: var(--fish-delay);
+  }
+  .cat-ledge[data-caught] .cat-fish {
+    animation: fish-catch 380ms ease-out;
+  }
+  .cat-ledge[data-caught] .cat-fish::after {
+    content: "";
+    position: absolute;
+    inset: 40% auto auto 50%;
+    width: 4px;
+    height: 4px;
+    background: #fff6cb;
+    box-shadow:
+      -14px 8px #ffd371,
+      13px 6px #fff6cb,
+      -5px -9px #fff6cb,
+      9px -6px #ffd371;
+  }
+  .lake-paused .cat-fish svg {
+    animation-play-state: paused !important;
+  }
+  @keyframes fish-bob {
+    from {
+      transform: translateY(-8%);
+    }
+    to {
+      transform: translateY(8%);
+    }
+  }
+  @keyframes fish-catch {
+    0% {
+      opacity: 1;
+      translate: 0 0;
+    }
+    35% {
+      opacity: 1;
+      scale: 1.25;
+    }
+    100% {
+      opacity: 0;
+      translate: 0 -32px;
+    }
+  }
 }
 .lake-cat.roaming {
   background: none;
@@ -82,7 +175,8 @@ html:not(.dark) .cat-route {
   .roaming button::after {
     content: "";
     position: absolute;
-    inset: 21% 12% 4% 9%;
+    /* The compact sprite is smaller than the original artwork hit area. */
+    inset: 41% 22% 5% 16%;
     pointer-events: auto;
   }
 }

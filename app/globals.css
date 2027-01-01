@@ -88,6 +88,11 @@
     opacity: 0.29;
   }
 
+  /* Keep both rows of ledges visible when the lake scales to wide displays. */
+  body:has(.lake-hero) {
+    --scene-height: clamp(45rem, 50vw, max(60rem, 45vw));
+  }
+
   /* Keep sprites on the artwork's pixel grid in both crops. */
   .lake-world {
     position: absolute;
@@ -653,6 +658,10 @@
   @media (max-width: 860px) {
     body {
       --scene-height: clamp(29rem, 84vw, 44rem);
+    }
+
+    body:has(.lake-hero) {
+      --scene-height: clamp(32.5rem, 84vw, 44rem);
     }
 
     .lake-backdrop {

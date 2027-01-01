@@ -24,7 +24,7 @@ export class CatPlayer {
   constructor(
     public x: number,
     public y: number,
-    // -1 in flight, 0 on the cliff, 2–4 on the floating ledges.
+    // -1 in flight, 0 on the cliff, 2 and up on the floating ledges.
     public support: number,
     private vy: number,
   ) {}
