@@ -42,7 +42,17 @@ export function Cat({ onPet }: { onPet: () => void }) {
     onPet();
   }
   return (
-    <div ref={host} className="cat-route">
+    <div
+      ref={host}
+      className="cat-route"
+      role="group"
+      aria-label="Cat platformer"
+      aria-describedby="cat-controls"
+    >
+      <span id="cat-controls" className="cat-controls">
+        <kbd>A</kbd>
+        <kbd>D</kbd> move <kbd>W</kbd> or <kbd>Space</kbd> jump <kbd>S</kbd> drop <kbd>Esc</kbd> auto
+      </span>
       {[1, 2, 3].map((i) => (
         <button
           type="button"

@@ -1,6 +1,6 @@
 // Positions are on the same pixel grid as the lake artwork. The cat's feet
 // sit at (302,154) when its sprite is at rest on the cliff.
-type Spot = { x: number; y: number };
+import { CatPlayer, type Playground, type Spot } from "./catPlayer";
 const home = { x: 302, y: 154 };
 const cliff = { x: 278, y: 154 };
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -11,6 +11,13 @@ export function catRoute(host: HTMLDivElement) {
   const pads = Array.from(host.querySelectorAll<HTMLButtonElement>(".cat-ledge"));
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let route: Spot[] = [];
+  let area: Playground;
+  let player: CatPlayer | undefined;
+  // Space belongs to a focused button until a movement key takes control.
+  let steering = false;
+  let position = home;
+  let departure: Spot | undefined;
+  let verticalSpeed = 0;
   let current = 0,
     goal = 0,
     queued: number | undefined;
@@ -31,6 +38,7 @@ export function catRoute(host: HTMLDivElement) {
     direction = left ? 1 : -1;
   };
   function pose(x: number, y: number, squash = 1) {
+    position = { x, y };
     cat.style.transform = "translate(" + (x - home.x) * px + "px," + (y - home.y) * px + "px)";
     element.style.transform =
       "scale(" + direction * scale * (1 + (1 - squash) * 0.38) + "," + squash * scale + ")";
@@ -72,13 +80,25 @@ export function catRoute(host: HTMLDivElement) {
       pad.style.top = spot.y * px + "px";
       pad.style.width = px * (compact ? 31 : 36) + "px";
     });
-    pose(route[current].x, route[current].y);
+    area = {
+      route,
+      halfWidth: compact ? 15.5 : 18,
+      left: Math.max(251, (8 - leftEdge) / px + 17 * scale),
+      right: Math.min(426, (window.innerWidth - 8 - leftEdge) / px - 19 * scale),
+      ceiling: ceiling + 40 * scale,
+    };
+    if (player) {
+      player.resize(area);
+      pose(player.x, player.y);
+    } else {
+      pose(route[current].x, route[current].y);
+    }
     schedule();
   }
   function next(to: number) {
-    const from = route[current],
+    const from = departure ?? route[current],
       dest = route[to];
-    if (to === current) {
+    if (!departure && to === current) {
       rest();
       return;
     }
@@ -90,9 +110,10 @@ export function catRoute(host: HTMLDivElement) {
       rest();
       return;
     }
-    stage(current < 2 && to < 2 ? "walking" : "crouch");
+    stage(!departure && current < 2 && to < 2 ? "walking" : "crouch");
   }
   function rest() {
+    departure = undefined;
     stage("rest");
     hold = current === 0 ? 10 : manual ? 4 : current === 4 ? 1.8 : current === 1 ? 0.45 : 0.62;
     if (current === 4) returning = true;
@@ -100,6 +121,16 @@ export function catRoute(host: HTMLDivElement) {
     pads.forEach((pad, i) => (pad.dataset.occupied = String(current === i + 2)));
   }
   function request(to: number) {
+    if (player) {
+      departure = position;
+      player = undefined;
+      steering = false;
+      delete host.dataset.playing;
+      manual = true;
+      next(to);
+      schedule();
+      return;
+    }
     if (to === current && phase === "rest" && current === 0) return;
     manual = true;
     queued = to === current && phase === "rest" ? 0 : to;
@@ -116,19 +147,94 @@ export function catRoute(host: HTMLDivElement) {
   function key(event: KeyboardEvent) {
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
-    const index = current < 2 ? (event.key === "ArrowRight" ? 3 : 2) : current + 1;
+    const support = player?.support ?? current;
+    const index = support < 2 ? (event.key === "ArrowRight" ? 3 : 2) : support + 1;
     request(
       event.key === "ArrowDown" ? 0 : event.key === "ArrowLeft" ? Math.max(2, index - 2) : Math.min(4, index),
     );
   }
   host.addEventListener("keydown", key);
+  function play(event: KeyboardEvent) {
+    const key = event.key.toLowerCase();
+    if (!["a", "d", "w", "s", " "].includes(key) && !(player && key === "escape")) return;
+    if (
+      !visible ||
+      document.hidden ||
+      event.defaultPrevented ||
+      event.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      document.querySelector(".guide-chat,dialog[open]")
+    )
+      return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      (target.isContentEditable ||
+        target.closest("input,textarea,select,[role=textbox]") ||
+        (key === " " && !steering && target.closest("button,a,[role=button]")))
+    )
+      return;
+    if (event.repeat) {
+      if (player?.keys.has(key)) event.preventDefault();
+      return;
+    }
+    const rect = cat.getBoundingClientRect();
+    if (rect.bottom < 70 || rect.top > innerHeight) return;
+    event.preventDefault();
+    if (key === "escape") return request(0);
+    if (!player) {
+      const airborne = phase === "flight";
+      player = new CatPlayer(
+        position.x,
+        position.y,
+        airborne ? -1 : current < 2 ? 0 : current,
+        airborne ? verticalSpeed : 0,
+      );
+      queued = undefined;
+      departure = undefined;
+      host.dataset.playing = "true";
+    }
+    steering = true;
+    player.press(key);
+    if (!frame) last = performance.now();
+    schedule();
+  }
+  function keyUp(event: KeyboardEvent) {
+    if (player?.keys.delete(event.key.toLowerCase())) schedule();
+  }
+  function release() {
+    steering = false;
+    if (!player) return;
+    player.release();
+    schedule();
+  }
+  window.addEventListener("keydown", play);
+  window.addEventListener("keyup", keyUp);
+  window.addEventListener("blur", release);
+  document.addEventListener("focusin", release);
   function tick(now: number) {
     frame = 0;
     if (!visible || document.hidden) return;
-    const dt = last ? Math.min(phase === "rest" ? 0.25 : 0.05, (now - last) / 1000) : 0;
+    const dt = last
+      ? Math.max(0, Math.min(!player && phase === "rest" ? 0.25 : 0.05, (now - last) / 1000))
+      : 0;
     last = now;
+    if (player) {
+      const { axis, motion, squash, bob, active } = player.step(dt, area);
+      if (axis) face(axis < 0);
+      if (motion !== phase) stage(motion);
+      pose(
+        player.x,
+        player.y - (reduced.matches ? 0 : bob),
+        reduced.matches && motion !== "crouch" ? 1 : squash,
+      );
+      if (active) schedule();
+      return;
+    }
     elapsed += dt;
-    const from = route[current],
+    const from = departure ?? route[current],
       dest = route[goal];
     if (phase === "rest") {
       if (queued !== undefined) {
@@ -164,14 +270,18 @@ export function catRoute(host: HTMLDivElement) {
     } else if (phase === "crouch") {
       const t = Math.min(1, elapsed / 0.14);
       pose(from.x, from.y, 1 - 0.17 * ease(t));
-      if (t === 1) stage("flight");
+      if (t === 1) {
+        verticalSpeed = 0;
+        stage("flight");
+      }
     } else if (phase === "flight") {
       // Choose the takeoff speed from the desired apex and solve for the descending landing.
-      const apex = Math.min(from.y, dest.y) - (scale < 1 ? 8 : 12);
+      const apex = Math.max(area.ceiling, Math.min(from.y, dest.y) - (scale < 1 ? 8 : 12));
       const g = 286;
       const rise = Math.sqrt((2 * (from.y - apex)) / g);
       const duration = rise + Math.sqrt((2 * (dest.y - apex)) / g);
       const t = Math.min(duration, elapsed);
+      verticalSpeed = g * (t - rise);
       pose(
         from.x + ((dest.x - from.x) * t) / duration,
         apex + 0.5 * g * (t - rise) ** 2,
@@ -179,6 +289,7 @@ export function catRoute(host: HTMLDivElement) {
       );
       if (t === duration) {
         current = goal;
+        departure = undefined;
         stage("land");
       }
     } else {
@@ -199,6 +310,7 @@ export function catRoute(host: HTMLDivElement) {
     if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function resume() {
+    if (!visible || document.hidden) release();
     last = 0;
     schedule();
   }
@@ -222,6 +334,10 @@ export function catRoute(host: HTMLDivElement) {
     document.removeEventListener("visibilitychange", resume);
     reduced.removeEventListener("change", resume);
     host.removeEventListener("keydown", key);
+    window.removeEventListener("keydown", play);
+    window.removeEventListener("keyup", keyUp);
+    window.removeEventListener("blur", release);
+    document.removeEventListener("focusin", release);
     pads.forEach((pad, i) => pad.removeEventListener("click", handlers[i]));
   };
 }
