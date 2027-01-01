@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { infer, pad as surface, type ControlProps } from "./labState";
 import { samples } from "./digits.json";
 
@@ -16,12 +16,14 @@ function rasterize(strokes: Point[][]) {
   const grid = document.createElement("canvas");
   grid.width = grid.height = 64;
   const ctx = grid.getContext("2d")!;
-  const scale = 54 / Math.max(w, h);
+  // Training samples are upright. Fit wide loops to that shape without widening narrow ones.
+  const scale = 54 / Math.max(h, w * 0.6);
+  const scaleX = Math.min(scale, 40 / Math.max(w, 1));
   ctx.lineWidth = 9;
   ctx.lineCap = ctx.lineJoin = "round";
   strokes.forEach((line) => {
     ctx.beginPath();
-    line.forEach(([x, y]) => ctx.lineTo(32 + (x - x0 - w / 2) * scale, 32 + (y - y0 - h / 2) * scale));
+    line.forEach(([x, y]) => ctx.lineTo(32 + (x - x0 - w / 2) * scaleX, 32 + (y - y0 - h / 2) * scale));
     ctx.stroke();
   });
   const pixels = ctx.getImageData(0, 0, 64, 64).data;
@@ -32,43 +34,68 @@ function rasterize(strokes: Point[][]) {
   return input;
 }
 
-function Signals({ input, show }: { input: number[] | null } & ControlProps) {
-  const [digit, setDigit] = useState<number | null>(null);
-  useEffect(() => {
-    if (!input) {
-      show({ name: "Network", pixels: [], hidden: [], scores: [], digit: -1 });
-      return;
-    }
-    const { hidden, output, digit } = infer(input);
-    show({ name: "Network", pixels: input, hidden, scores: output, digit });
-    const id = setTimeout(
-      () => setDigit(digit),
-      matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 1200,
-    );
-    return () => clearTimeout(id);
-  }, [show, input]);
-  return (
-    <p className="lab-result" role="status">
-      {!input ? "Draw a digit on the grid" : digit === null ? "Reading pixels…" : "Prediction · " + digit}
-    </p>
-  );
-}
-
 export function DigitLab({ show }: ControlProps) {
   const [sample, setSample] = useState(3);
   const [input, setInput] = useState<number[] | null>(samples[3]);
-  const [version, setVersion] = useState(0);
+  const [drawing, setDrawing] = useState(false);
   const pad = useRef<HTMLCanvasElement>(null);
   const strokes = useRef<Point[][]>([]);
-  function reset() {
-    pad.current?.getContext("2d")?.clearRect(0, 0, 180, 180);
+  const pointer = useRef<number | null>(null);
+  const pending = useRef<ReturnType<typeof setTimeout>>();
+  const result = useMemo(() => (input ? infer(input) : null), [input]);
+  useEffect(() => {
+    show({
+      name: "Network",
+      pixels: input ?? [],
+      hidden: result?.hidden ?? [],
+      scores: result?.output ?? [],
+      digit: result?.digit ?? -1,
+    });
+  }, [input, result, show]);
+  useEffect(() => () => clearTimeout(pending.current), []);
+
+  function reset(next: number[] | null = null) {
+    clearTimeout(pending.current);
+    pointer.current = null;
     strokes.current = [];
-    setInput(null);
+    pad.current?.getContext("2d")?.clearRect(0, 0, 180, 180);
+    setDrawing(false);
+    setInput(next);
   }
-  function point(e: React.PointerEvent<HTMLCanvasElement>): Point {
-    const box = e.currentTarget.getBoundingClientRect();
-    return [((e.clientX - box.left) * 180) / box.width, ((e.clientY - box.top) * 180) / box.height];
+
+  function ink(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (pointer.current !== e.pointerId) return;
+    const canvas = e.currentTarget;
+    const box = canvas.getBoundingClientRect();
+    const ctx = canvas.getContext("2d")!;
+    const stroke = strokes.current.at(-1)!;
+    const clamp = (n: number) => Math.min(180, Math.max(0, n * 180));
+    const events = e.nativeEvent.getCoalescedEvents?.();
+    ctx.lineWidth = 12;
+    ctx.lineCap = ctx.lineJoin = "round";
+    ctx.strokeStyle = "#96f9ea";
+    ctx.beginPath();
+    if (stroke.length) ctx.moveTo(...stroke.at(-1)!);
+    for (const p of events?.length ? events : [e]) {
+      const next: Point = [
+        clamp((p.clientX - box.left) / box.width),
+        clamp((p.clientY - box.top) / box.height),
+      ];
+      ctx.lineTo(...next);
+      stroke.push(next);
+    }
+    ctx.stroke();
   }
+
+  function finish(e: React.PointerEvent<HTMLCanvasElement>) {
+    if (pointer.current !== e.pointerId) return;
+    if (e.type === "pointerup") ink(e);
+    pointer.current = null;
+    // Keep all pen lifts visible until the drawing is complete, then discard
+    // the original paths so the next number starts on an empty grid.
+    pending.current = setTimeout(() => reset(rasterize(strokes.current)), 800);
+  }
+
   return (
     <div className="digit-lab">
       <div className="lab-surface">
@@ -83,44 +110,31 @@ export function DigitLab({ show }: ControlProps) {
           height="180"
           aria-label="Draw a digit from zero to nine"
           onPointerDown={(e) => {
-            if (!e.isPrimary || e.button !== 0) return;
+            if (!e.isPrimary || e.button !== 0 || pointer.current !== null) return;
+            clearTimeout(pending.current);
             e.currentTarget.setPointerCapture(e.pointerId);
-            if (!strokes.current.length) pad.current?.getContext("2d")?.clearRect(0, 0, 180, 180);
-            strokes.current.push([point(e)]);
+            pointer.current = e.pointerId;
+            strokes.current.push([]);
             setInput(null);
+            setDrawing(true);
+            ink(e);
           }}
-          onPointerMove={(e) => {
-            if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-            const ctx = e.currentTarget.getContext("2d")!;
-            const stroke = strokes.current.at(-1)!;
-            const next = point(e);
-            ctx.beginPath();
-            ctx.moveTo(...stroke.at(-1)!);
-            ctx.lineTo(...next);
-            ctx.lineWidth = 12;
-            ctx.lineCap = "round";
-            ctx.strokeStyle = "#96f9ea";
-            ctx.stroke();
-            stroke.push(next);
-          }}
-          onLostPointerCapture={() => {
-            const pixels = rasterize(strokes.current);
-            if (pixels) pad.current?.getContext("2d")?.clearRect(0, 0, 180, 180);
-            setInput(pixels);
-            setVersion((v) => v + 1);
-          }}
+          onPointerMove={ink}
+          onPointerUp={finish}
+          onLostPointerCapture={finish}
+          onPointerCancel={() => reset()}
         />
       </div>
-      <Signals key={version} input={input} show={show} />
+      <p className="lab-result" role="status">
+        {drawing ? "Drawing…" : result ? "Prediction · " + result.digit : "Draw a digit on the grid"}
+      </p>
       <div className="lab-actions">
-        <button onClick={reset}>Clear</button>
+        <button onClick={() => reset()}>Clear</button>
         <button
           onClick={() => {
             const next = (sample + 7) % 10;
-            reset();
             setSample(next);
-            setInput(samples[next]);
-            setVersion((v) => v + 1);
+            reset(samples[next]);
           }}
         >
           Next sample

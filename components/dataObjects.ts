@@ -109,7 +109,8 @@ export function shards(): Exhibit {
 
 export function network(): Exhibit {
   const group = new Group();
-  box(group, steel, pad.x, 0, -1.4, 13.6, 13.6, 2.4).rotation.y = 0.12;
+  // Keep the bezel parallel to the grid so it never cuts through the cell gaps.
+  box(group, steel, pad.x, 0, -1.5, 13.6, 13.6, 2.4);
   box(group, navy, pad.x, 0, 0, 12.8, 12.8, 0.45);
   const pixels = new InstancedMesh(new BoxGeometry(1.34, 1.34, 0.65), new MeshBasicMaterial(), 64);
   group.add(pixels);
@@ -129,9 +130,7 @@ export function network(): Exhibit {
   const sparks = units.map(() => box(group, 0xffcb75, 0, 0, 0, 0.65, 0.65, 0.65, true));
   let levels: number[] = [],
     values: number[] = [],
-    winner = -1,
-    scores: number[] = [],
-    lit: boolean | undefined;
+    winner = -1;
   return {
     group,
     update(s) {
@@ -139,24 +138,18 @@ export function network(): Exhibit {
       levels = s.hidden.map((v) => v / Math.max(1, ...s.hidden));
       values = s.pixels;
       winner = s.digit;
-      scores = s.scores;
-      lit = undefined;
+      outputs.forEach(({ cube, label: { ctx, texture } }, i) => {
+        const active = i === winner;
+        cube.material.color.set(active ? 0xffb65b : steel);
+        ctx.fillStyle = active ? "#ffca81" : "#122843";
+        ctx.fillRect(0, 0, 240, 90);
+        ctx.fillStyle = active ? "#122843" : "white";
+        ctx.font = "bold 59px monospace";
+        ctx.fillText(i + " " + (winner >= 0 ? Math.round(s.scores[i] * 100) + "%" : "·"), 9, 60);
+        texture.needsUpdate = true;
+      });
     },
     draw(age, time, aim, still) {
-      const done = age >= 1.18;
-      if (done !== lit) {
-        lit = done;
-        outputs.forEach(({ cube, label: { ctx, texture } }, i) => {
-          const active = done && i === winner;
-          cube.material.color.set(active ? 0xffb65b : steel);
-          ctx.fillStyle = active ? "#ffca81" : "#122843";
-          ctx.fillRect(0, 0, 240, 90);
-          ctx.fillStyle = active ? "#122843" : "white";
-          ctx.font = "bold 59px monospace";
-          ctx.fillText(i + " " + (done && winner >= 0 ? Math.round(scores[i] * 100) + "%" : "·"), 9, 60);
-          texture.needsUpdate = true;
-        });
-      }
       for (let i = 0; i < 64; i++) {
         const v = values[i] || 0;
         pixels.setMatrixAt(
