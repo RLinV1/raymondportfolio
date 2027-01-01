@@ -662,6 +662,7 @@
 
     body:has(.lake-hero) {
       --scene-height: clamp(32.5rem, 84vw, 44rem);
+      --lake-fade: 94%;
     }
 
     .lake-backdrop {
@@ -670,13 +671,13 @@
       --lake-crop-x: 172;
       --lake-anchor: 0.62;
       --lake-shade:
-        linear-gradient(180deg, rgb(var(--ground) / 0.92), rgb(var(--ground) / 0.6) 29%, transparent 49%, transparent 84%, rgb(var(--ground)));
+        linear-gradient(180deg, rgb(var(--ground) / 0.92), rgb(var(--ground) / 0.6) 29%, transparent 49%, transparent var(--lake-fade, 84%), rgb(var(--ground)));
     }
 
     html:not(.dark) .lake-backdrop {
       --lake-image: url("/art/open-plains-mobile.webp");
       --lake-shade:
-        linear-gradient(180deg, rgb(var(--ground) / 0.56), rgb(var(--ground) / 0.3) 29%, transparent 49%, transparent 78%, rgb(var(--ground)));
+        linear-gradient(180deg, rgb(var(--ground) / 0.56), rgb(var(--ground) / 0.3) 29%, transparent 49%, transparent var(--lake-fade, 78%), rgb(var(--ground)));
     }
 
     .lake-hero {

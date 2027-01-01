@@ -1,6 +1,7 @@
 // Positions are on the same pixel grid as the lake artwork. The cat's feet
 // sit at (302,154) when its sprite is at rest on the cliff.
 import { CatPlayer, type Playground, type Spot } from "./catPlayer";
+import { createMouse } from "./catMouse";
 const home = { x: 302, y: 154 };
 const cliff = { x: 278, y: 154 };
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -8,6 +9,8 @@ const ease = (t: number) => t * t * (3 - 2 * t);
 export function catRoute(host: HTMLDivElement) {
   const world = host.parentElement!;
   const cat = host.querySelector<HTMLElement>(".roaming")!;
+  const updateMouse = createMouse(host.querySelector<HTMLElement>(".cat-mouse")!);
+  const controls = Array.from(host.querySelectorAll<HTMLButtonElement>("[data-control]"));
   const pads = Array.from(host.querySelectorAll<HTMLButtonElement>(".cat-ledge"));
   const score = host.querySelector<HTMLElement>(".fish-score")!;
   const counter = score.querySelector<HTMLElement>("[role=status]")!;
@@ -155,9 +158,9 @@ export function catRoute(host: HTMLDivElement) {
   }
   function request(to: number) {
     if (player) {
+      release();
       departure = position;
       player = undefined;
-      steering = false;
       delete host.dataset.playing;
       next(to, true);
       schedule();
@@ -176,6 +179,7 @@ export function catRoute(host: HTMLDivElement) {
     return go;
   });
   function key(event: KeyboardEvent) {
+    if (event.target instanceof Element && event.target.closest(".cat-touch")) return;
     if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
     event.preventDefault();
     const support = player?.support ?? current;
@@ -219,6 +223,10 @@ export function catRoute(host: HTMLDivElement) {
     if (rect.bottom < 70 || rect.top > innerHeight) return;
     event.preventDefault();
     if (key === "escape") return request(0);
+    steering = true;
+    press(key);
+  }
+  function press(key: string) {
     if (!player) {
       const airborne = phase === "flight";
       player = new CatPlayer(
@@ -231,7 +239,6 @@ export function catRoute(host: HTMLDivElement) {
       departure = undefined;
       host.dataset.playing = "true";
     }
-    steering = true;
     player.press(key);
     if (!frame) last = performance.now();
     schedule();
@@ -241,10 +248,45 @@ export function catRoute(host: HTMLDivElement) {
   }
   function release() {
     steering = false;
+    controls.forEach((button) => button.removeAttribute("data-held"));
     if (!player) return;
     player.release();
     schedule();
   }
+  // Each thumb owns one button. Capturing the pointer keeps a hold active
+  // when it drifts off the button and releases it even outside the scene.
+  function touchStart(event: PointerEvent) {
+    const button = event.currentTarget as HTMLButtonElement;
+    if (event.button !== 0 || document.querySelector(".guide-chat,dialog[open]")) return;
+    event.preventDefault();
+    if (button.hasAttribute("data-held")) return;
+    button.setPointerCapture(event.pointerId);
+    button.dataset.held = String(event.pointerId);
+    press(button.dataset.control!);
+  }
+  function touchEnd(event: PointerEvent) {
+    const button = event.currentTarget as HTMLButtonElement;
+    if (button.dataset.held !== String(event.pointerId)) return;
+    button.removeAttribute("data-held");
+    if (player?.keys.delete(button.dataset.control!)) schedule();
+  }
+  function activate(event: MouseEvent) {
+    // Keyboard and assistive technology can activate a button without a pointer.
+    if (event.detail !== 0) return;
+    const key = (event.currentTarget as HTMLButtonElement).dataset.control!;
+    press(key);
+    player?.keys.delete(key);
+  }
+  const listeners = new AbortController();
+  controls.forEach((button) => {
+    const { signal } = listeners;
+    button.addEventListener("pointerdown", touchStart, { signal });
+    button.addEventListener("pointerup", touchEnd, { signal });
+    button.addEventListener("pointercancel", touchEnd, { signal });
+    button.addEventListener("lostpointercapture", touchEnd, { signal });
+    button.addEventListener("click", activate, { signal });
+    button.addEventListener("contextmenu", (event) => event.preventDefault(), { signal });
+  });
   window.addEventListener("keydown", play);
   window.addEventListener("keyup", keyUp);
   window.addEventListener("blur", release);
@@ -256,6 +298,10 @@ export function catRoute(host: HTMLDivElement) {
       ? Math.max(0, Math.min(!player && phase === "rest" ? 0.25 : 0.05, (now - last) / 1000))
       : 0;
     last = now;
+    stepCat(dt);
+    if (updateMouse(dt, position, area, px, scale, reduced.matches)) schedule();
+  }
+  function stepCat(dt: number) {
     if (player) {
       const { axis, motion, squash, bob, active } = player.step(dt, area);
       if (player.support !== 0 && caught.size < pads.length) {
@@ -369,6 +415,7 @@ export function catRoute(host: HTMLDivElement) {
   document.addEventListener("visibilitychange", resume);
   reduced.addEventListener("change", resume);
   return () => {
+    listeners.abort();
     cancelAnimationFrame(frame);
     clearTimeout(wake);
     resize.disconnect();

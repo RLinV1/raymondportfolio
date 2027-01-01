@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiRotateCcw, FiSend, FiX } from "react-icons/fi";
+import { FiArrowDown, FiArrowLeft, FiArrowRight, FiArrowUp, FiRotateCcw, FiSend, FiX } from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { createGuide, welcome, type Answer } from "./portfolioGuide";
 import { catRoute } from "./catRoute";
@@ -42,6 +42,25 @@ function Fish() {
   );
 }
 
+function Mouse() {
+  return (
+    <span className="cat-mouse" aria-hidden>
+      <svg viewBox="0 0 22 12" shapeRendering="crispEdges">
+        <path className="mouse-tail" fill="#ffa6a7" d="M13 9h5V8h2V5h-2V4h3v5h-2v1h-6z" />
+        <path fill="#392e49" d="M0 7h2V5h2V2h1V1h4v1h1v2h4v1h2v2h1v4H1v-1H0z" />
+        <path fill="#c1b5cf" d="M1 8h2V6h2V3h1V2h3v1h1v2h4v1h1v2h1v2H2z" />
+        <path fill="#fff1d8" d="M2 8h4v1h6v1H2zM5 3h1V2h2v1H6v2H5z" />
+        <path fill="#ff98a2" d="M0 8h2v1H0zM6 3h3v3H6zM4 11h3v1H4zm8 0h3v1h-3z" />
+        <path fill="#231b39" d="M4 6h2v2H4z" />
+      </svg>
+      <svg className="mouse-heart" viewBox="0 0 9 8" shapeRendering="crispEdges">
+        <path fill="#ff92a4" d="M1 0h3v1h1V0h3v1h1v3H8v1H7v1H6v1H5v1H4V7H3V6H2V5H1V4H0V1h1z" />
+        <path fill="#ffedf2" d="M1 1h2v1H2v1H1z" />
+      </svg>
+    </span>
+  );
+}
+
 export function Cat({ onPet }: { onPet: () => void }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => catRoute(host.current!), []);
@@ -66,6 +85,20 @@ export function Cat({ onPet }: { onPet: () => void }) {
         <kbd>A</kbd>
         <kbd>D</kbd> move <kbd>W</kbd> or <kbd>Space</kbd> jump <kbd>S</kbd> drop <kbd>Esc</kbd> auto
       </span>
+      <div className="cat-touch" role="group" aria-label="Cat controls">
+        <button type="button" data-control="a" aria-label="Move left">
+          <FiArrowLeft />
+        </button>
+        <button type="button" data-control="d" aria-label="Move right">
+          <FiArrowRight />
+        </button>
+        <button type="button" data-control="s" aria-label="Drop down">
+          <FiArrowDown />
+        </button>
+        <button type="button" data-control="w">
+          <FiArrowUp /> Jump
+        </button>
+      </div>
       <div className="fish-score">
         <Fish />
         <span role="status" aria-atomic="true" />
@@ -92,6 +125,7 @@ export function Cat({ onPet }: { onPet: () => void }) {
           </svg>
         </button>
       ))}
+      <Mouse />
       <div className="lake-cat roaming" data-happy={happy} data-motion="rest">
         <button type="button" aria-label="Pet the cat and ask about Raymond" onClick={pet}>
           <span className="cat-direction">
