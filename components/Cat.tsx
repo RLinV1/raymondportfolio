@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FiArrowDown, FiArrowLeft, FiArrowRight, FiArrowUp, FiRotateCcw, FiSend, FiX } from "react-icons/fi";
+import {
+  FiArrowDown,
+  FiArrowLeft,
+  FiArrowRight,
+  FiArrowUp,
+  FiPlay,
+  FiRotateCcw,
+  FiSend,
+  FiX,
+} from "react-icons/fi";
 import { usePathname } from "next/navigation";
 import { createGuide, welcome, type Answer } from "./portfolioGuide";
 import { catRoute } from "./catRoute";
@@ -85,6 +94,11 @@ export function Cat({ onPet }: { onPet: () => void }) {
         <kbd>A</kbd>
         <kbd>D</kbd> move <kbd>W</kbd> or <kbd>Space</kbd> jump <kbd>S</kbd> drop <kbd>Esc</kbd> auto
       </span>
+      <button type="button" className="lake-start" aria-label="Play Lake Run" title="Play Lake Run">
+        <FiPlay aria-hidden />
+        <span>Lake Run</span>
+      </button>
+      <button type="button" className="cat-gate" aria-label="Inspect the portal" title="Inspect portal" />
       <div className="cat-touch" role="group" aria-label="Cat controls">
         <button type="button" data-control="a" aria-label="Move left">
           <FiArrowLeft />

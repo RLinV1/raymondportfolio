@@ -5,6 +5,7 @@ export type Playground = {
   left: number;
   right: number;
   ceiling: number;
+  adventure?: "lake" | "ruins";
 };
 
 // Follow the slight slope of the painted cliff, in artwork pixels.
@@ -20,6 +21,7 @@ export class CatPlayer {
   private landing = 0;
   private stride = 0;
   private tap = 0;
+  private airJump = false;
 
   constructor(
     public x: number,
@@ -69,8 +71,12 @@ export class CatPlayer {
     const over = (pad: Spot) => Math.abs(this.x - pad.x) <= area.halfWidth;
 
     // Allow a jump just after leaving an edge or just before touching down.
-    if (this.support >= 0) this.grace = 0.09;
-    if (this.jumpBuffer > 0 && this.grace > 0) {
+    if (this.support >= 0) {
+      this.grace = 0.09;
+      this.airJump = !!area.adventure;
+    }
+    if (this.jumpBuffer > 0 && (this.grace > 0 || this.airJump)) {
+      if (this.grace <= 0) this.airJump = false;
       this.grace = this.jumpBuffer = 0;
       this.vy = -Math.sqrt(2 * gravity * Math.min(40, Math.max(0, this.y - area.ceiling)));
       this.support = -1;
@@ -79,6 +85,8 @@ export class CatPlayer {
     this.grace -= dt;
     this.landing -= dt;
     if (this.support > 0 && !over(area.route[this.support])) this.support = -1;
+    const onCliff = !area.adventure || (area.adventure === "lake" && this.x >= 248);
+    if (this.support === 0 && !onCliff) this.support = -1;
     if (this.support < 0) {
       const previous = this.y;
       this.y += this.vy * dt + 0.5 * gravity * dt * dt;
@@ -92,7 +100,7 @@ export class CatPlayer {
             this.support = i;
           }
         }
-        if (this.y >= ground(this.x)) this.support = 0;
+        if (onCliff && this.y >= ground(this.x)) this.support = 0;
         if (this.support >= 0) {
           this.vy = 0;
           this.landing = 0.15;

@@ -15,6 +15,11 @@ export function catRoute(host: HTMLDivElement) {
   const score = host.querySelector<HTMLElement>(".fish-score")!;
   const counter = score.querySelector<HTMLElement>("[role=status]")!;
   const replay = score.querySelector("button")!;
+  const launch = host.querySelector<HTMLButtonElement>(".lake-start")!;
+  const gate = host.querySelector<HTMLButtonElement>(".cat-gate")!;
+  let running = false;
+  let stopRun: (() => void) | undefined;
+  let atEdge = 0;
   const caught = new Set<number>();
   let fishHeight = 0;
   function collect(index: number) {
@@ -118,6 +123,9 @@ export function catRoute(host: HTMLDivElement) {
       right: Math.min(426, (window.innerWidth - 8 - leftEdge) / px - 19 * scale),
       ceiling: ceiling + 40 * scale,
     };
+    gate.style.left = (area.right - (compact ? 172 : 0)) * px + "px";
+    gate.style.top = (154 - Math.max(0, area.right - 330) * 0.12) * px + "px";
+    gate.style.width = px * 20 * scale + "px";
     if (player) {
       player.resize(area);
       pose(player.x, player.y);
@@ -194,6 +202,7 @@ export function catRoute(host: HTMLDivElement) {
   }
   host.addEventListener("keydown", key);
   function play(event: KeyboardEvent) {
+    if (running) return;
     const key = event.key.toLowerCase();
     if (!["a", "d", "w", "s", " "].includes(key) && !(player && key === "escape")) return;
     if (
@@ -278,6 +287,34 @@ export function catRoute(host: HTMLDivElement) {
     player?.keys.delete(key);
   }
   const listeners = new AbortController();
+  async function openRun(mode: "lake" | "leap" | "portal") {
+    if (running || document.querySelector("dialog[open],.guide-chat")) return;
+    running = true;
+    release();
+    launch.setAttribute("aria-busy", "true");
+    function finish() {
+      running = false;
+      stopRun = undefined;
+      atEdge = 0;
+      gate.removeAttribute("data-near");
+      if (player) {
+        player = new CatPlayer(home.x, home.y, 0, 0);
+        face(true);
+      }
+      resume();
+    }
+    try {
+      const { startLakeRun } = await import("./lakeRun");
+      if (!listeners.signal.aborted) stopRun = startLakeRun(host, mode, finish);
+    } catch {
+      finish();
+      launch.title = "Couldn't load Lake Run. Tap to retry.";
+    } finally {
+      launch.removeAttribute("aria-busy");
+    }
+  }
+  launch.addEventListener("click", () => openRun("lake"), { signal: listeners.signal });
+  gate.addEventListener("click", () => openRun("portal"), { signal: listeners.signal });
   controls.forEach((button) => {
     const { signal } = listeners;
     button.addEventListener("pointerdown", touchStart, { signal });
@@ -293,7 +330,7 @@ export function catRoute(host: HTMLDivElement) {
   document.addEventListener("focusin", release);
   function tick(now: number) {
     frame = 0;
-    if (!visible || document.hidden) return;
+    if (!visible || document.hidden || running) return;
     const dt = last
       ? Math.max(0, Math.min(!player && phase === "rest" ? 0.25 : 0.05, (now - last) / 1000))
       : 0;
@@ -304,6 +341,13 @@ export function catRoute(host: HTMLDivElement) {
   function stepCat(dt: number) {
     if (player) {
       const { axis, motion, squash, bob, active } = player.step(dt, area);
+      const right = player.x >= area.right && axis > 0;
+      gate.toggleAttribute("data-near", player.x >= area.right - 30 && player.y > 125);
+      atEdge = right || (player.x <= area.left && axis < 0 && motion === "flight") ? atEdge + dt : 0;
+      if (atEdge > 0.12) {
+        void openRun(right ? "portal" : "leap");
+        return;
+      }
       if (player.support !== 0 && caught.size < pads.length) {
         for (let i = 0; i < pads.length; i++) {
           const pad = route[i + 2];
@@ -318,7 +362,7 @@ export function catRoute(host: HTMLDivElement) {
         player.y - (reduced.matches ? 0 : bob),
         reduced.matches && motion !== "crouch" ? 1 : squash,
       );
-      if (active) schedule();
+      if (active || atEdge) schedule();
       return;
     }
     elapsed += dt;
@@ -396,7 +440,7 @@ export function catRoute(host: HTMLDivElement) {
   }
   function schedule() {
     clearTimeout(wake);
-    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(tick);
+    if (!frame && !running && visible && !document.hidden) frame = requestAnimationFrame(tick);
   }
   function resume() {
     if (!visible || document.hidden) release();
@@ -416,6 +460,7 @@ export function catRoute(host: HTMLDivElement) {
   reduced.addEventListener("change", resume);
   return () => {
     listeners.abort();
+    stopRun?.();
     cancelAnimationFrame(frame);
     clearTimeout(wake);
     resize.disconnect();

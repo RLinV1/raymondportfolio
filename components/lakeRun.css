@@ -1,0 +1,325 @@
+.lake-run {
+  --run-ink: #f5eedc;
+  --run-muted: #aabbbf;
+  --run-line: #b9e9e72e;
+  --run-accent: #b7efe0;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: #0d1720;
+  color: var(--run-ink);
+  color-scheme: dark;
+}
+
+.lake-run[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.lake-run::backdrop {
+  background: #0d1720;
+}
+.lake-run[data-biome="ruins"] {
+  --run-accent: #e5c6ff;
+  background: #161127;
+}
+
+.run-header {
+  z-index: 2;
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: max(14px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 14px
+    max(24px, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--run-line);
+}
+
+.run-identity,
+.run-status {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 2.3vw, 32px);
+}
+.run-identity {
+  flex-wrap: wrap;
+  gap: 2px clamp(12px, 2.5vw, 35px);
+}
+.run-identity h2,
+.run-panel h3 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+}
+.run-identity h2 {
+  font-size: clamp(24px, 3.1vw, 42px);
+  white-space: nowrap;
+}
+.run-objective {
+  margin: 0;
+  color: var(--run-muted);
+  font-size: clamp(11px, 1.15vw, 14px);
+}
+.run-hearts {
+  color: #ffa2ad;
+  font-size: clamp(13px, 2.4vw, 21px);
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.lake-run button {
+  padding: 9px 14px;
+  min-height: 44px;
+  appearance: none;
+  border: 1px solid var(--run-line);
+  border-radius: 10px;
+  background: #ffffff0b;
+  color: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.lake-run button:hover {
+  border-color: var(--run-accent);
+}
+.lake-run button:focus-visible {
+  outline: 2px solid var(--run-accent);
+  outline-offset: 3px;
+}
+.lake-run .run-exit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  background: var(--run-ink);
+  border-color: var(--run-ink);
+  color: #171d28;
+}
+.run-exit span {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 0.8;
+}
+
+.run-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #29465a, #142936 52%, #0d1720 85%);
+  touch-action: none;
+  outline: none;
+}
+.lake-run[data-biome="ruins"] .run-stage {
+  background: radial-gradient(ellipse, #443166, #20192e 58%, #161127 85%);
+}
+.run-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 448px;
+  height: 224px;
+  transform-origin: top left;
+  background: #34556b url("/art/blue-lake.webp") center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+  box-shadow: 0 0 35px #0b172068;
+}
+.run-world canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.run-cat {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 50px;
+  height: 44px;
+}
+.run-cat .cat-direction {
+  transform-origin: 21px 41px;
+}
+.run-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  box-shadow: inset 0 0 45px #080d1a22;
+}
+.lake-run:has(.run-panel:not([hidden])) .run-stage::after {
+  background: #080c1a80;
+}
+
+.run-panel {
+  position: relative;
+  z-index: 2;
+  overflow: auto;
+  max-height: calc(100% - 24px);
+  width: min(500px, calc(100% - 28px));
+  padding: clamp(18px, 4vw, 35px);
+  border: 1px solid var(--run-line);
+  border-radius: 19px;
+  background: #161c2c;
+  box-shadow: 0 21px 56px #07071090;
+  touch-action: pan-y;
+}
+.run-panel[hidden] {
+  display: none;
+}
+.run-panel h3 {
+  font-size: clamp(28px, 5vw, 45px);
+  outline: none;
+}
+.run-panel p {
+  margin: 10px 0 19px;
+  color: #c7cbd7;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.run-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.run-actions button {
+  text-align: left;
+}
+.run-actions .run-primary {
+  background: var(--run-accent);
+  color: #191629;
+  border-color: var(--run-accent);
+}
+.run-actions small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 450;
+}
+
+.run-footer {
+  z-index: 2;
+  padding: 12px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  border-top: 1px solid var(--run-line);
+  color: var(--run-muted);
+}
+.run-keys {
+  display: flex;
+  gap: clamp(10px, 3vw, 30px);
+  justify-content: center;
+  flex-wrap: wrap;
+  margin: 0;
+  font-size: 12px;
+}
+.run-keys span {
+  white-space: nowrap;
+}
+.run-keys kbd {
+  padding: 3px 5px;
+  margin-right: 4px;
+  border: 1px solid var(--run-line);
+  border-radius: 4px;
+  font: inherit;
+  color: var(--run-ink);
+}
+.run-touch {
+  display: none;
+  justify-content: space-between;
+  gap: 6px;
+  touch-action: none;
+  user-select: none;
+}
+.run-touch > div {
+  display: flex;
+  gap: 5px;
+}
+.run-touch button {
+  min-width: 45px;
+  padding: 5px 10px;
+  color: var(--run-accent);
+  font-size: 20px;
+  line-height: 1;
+}
+.run-touch button[data-held] {
+  background: var(--run-accent);
+  color: #171d28;
+}
+.run-touch button span {
+  color: inherit;
+  font-size: 12px;
+  vertical-align: 0.12em;
+}
+.lake-run:not([data-phase="play"]) .run-touch {
+  visibility: hidden;
+}
+
+@media (max-width: 700px), (pointer: coarse) {
+  .run-header {
+    min-height: 64px;
+    padding: max(9px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 9px
+      max(12px, env(safe-area-inset-left));
+  }
+  .run-status {
+    gap: 8px;
+  }
+  .run-footer {
+    padding: 8px max(8px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+  }
+  .run-keys {
+    display: none;
+  }
+  .run-touch {
+    display: flex;
+  }
+}
+
+@media (max-width: 380px) {
+  .run-identity h2 {
+    font-size: 22px;
+  }
+  .run-hearts {
+    letter-spacing: 0;
+  }
+  .lake-run .run-exit {
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .run-touch button {
+    padding-inline: 7px;
+  }
+}
+
+@media (max-height: 465px) {
+  .run-header {
+    min-height: 47px;
+    padding-block: 4px;
+  }
+  .run-footer {
+    padding-block: 4px;
+  }
+  .run-panel {
+    padding: 12px 16px;
+  }
+  .run-panel h3 {
+    font-size: 27px;
+  }
+  .run-panel p {
+    margin: 6px 0 10px;
+  }
+}

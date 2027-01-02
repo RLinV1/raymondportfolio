@@ -48,7 +48,8 @@ export function LakeBackdrop() {
     }
 
     async function sync() {
-      const paused = !visible || document.hidden || !!document.querySelector(".project-desktop[open]");
+      const paused =
+        !visible || document.hidden || !!document.querySelector(".project-desktop[open], .lake-run[open]");
       host.classList.toggle("lake-paused", paused);
       if (reduced.matches) return stop();
       if (paused) {
@@ -92,6 +93,7 @@ export function LakeBackdrop() {
     document.addEventListener("pointerleave", reset);
     document.addEventListener("visibilitychange", sync);
     document.addEventListener("projectpreview", sync);
+    document.addEventListener("lakerun", sync);
     reduced.addEventListener("change", sync);
     canvas.addEventListener("webglcontextlost", stop);
     return () => {
@@ -100,6 +102,7 @@ export function LakeBackdrop() {
       document.removeEventListener("pointerleave", reset);
       document.removeEventListener("visibilitychange", sync);
       document.removeEventListener("projectpreview", sync);
+      document.removeEventListener("lakerun", sync);
       reduced.removeEventListener("change", sync);
       canvas.removeEventListener("webglcontextlost", stop);
       stop();
