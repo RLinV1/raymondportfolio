@@ -23,13 +23,15 @@ export function Artwork({ project, tabIndex }: { project: string; tabIndex?: num
   const [open, setOpen] = useState(false);
   const src = covers[project];
   if (!src) return null;
+  // Keep the original title screen in the image viewer.
+  const thumbnail = project === "Survive the Infected" ? "/art/infected-play.png" : src;
 
   return (
     <div className="project-preview">
       <button type="button" tabIndex={tabIndex} className="block w-full cursor-zoom-in"
         aria-label={`Open ${project} preview`} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         <Model name="laptop">
-          <Image src={src} alt="" fill unoptimized className="object-contain" />
+          <Image src={thumbnail} alt="" fill unoptimized className="object-contain" />
         </Model>
         <FiMaximize2 className="absolute bottom-3 right-3 text-ink-mid" aria-hidden size={15} />
       </button>

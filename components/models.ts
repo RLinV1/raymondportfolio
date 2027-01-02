@@ -9,7 +9,6 @@ import {
   MeshLambertMaterial,
   PlaneGeometry,
   SRGBColorSpace,
-  Texture,
   CanvasTexture,
   CylinderGeometry,
   SphereGeometry,
@@ -198,7 +197,12 @@ export function makeModel(name: ModelName, image?: HTMLImageElement) {
     }
     case "laptop": {
       if (!image) throw new Error("Missing project cover");
-      const screen = new Texture(image);
+      // Snapshot decoded pixels before a lazy-loaded image leaves the viewport.
+      const cover = document.createElement("canvas");
+      cover.width = image.naturalWidth;
+      cover.height = image.naturalHeight;
+      cover.getContext("2d")!.drawImage(image, 0, 0);
+      const screen = new CanvasTexture(cover);
       screen.colorSpace = SRGBColorSpace;
       screen.needsUpdate = true;
       // Map just the product screenshot inside each illustrated cover.

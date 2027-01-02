@@ -1,0 +1,560 @@
+.mini {
+  --bg: #fff;
+  --surface: #f3f4f8;
+  --base: #e6e8ef;
+  --ink-app: #1c202c;
+  --muted: #586076;
+  --edge: #dadde6;
+  --action: #4f48cf;
+  --wash: #e6e6fc;
+  height: 100%;
+  overflow: auto;
+  background: var(--bg);
+  color: var(--ink-app);
+  font-size: clamp(12px, 1.55cqw, 15px);
+  line-height: 1.5;
+}
+.dark .mini {
+  --bg: #191d28;
+  --surface: #212737;
+  --base: #11151f;
+  --ink-app: #f2f4fd;
+  --muted: #adb6cc;
+  --edge: #343b50;
+  --action: #aeaeff;
+  --wash: #353564;
+}
+.mini header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 18px;
+  border-bottom: 1px solid var(--edge);
+  font-weight: 700;
+  font-size: 1.07em;
+}
+.mini header > svg {
+  color: var(--action);
+  font-size: 1.35em;
+}
+.mini header small {
+  margin-left: auto;
+  font-weight: 500;
+  color: var(--muted);
+}
+.mini .primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--action);
+  color: var(--bg);
+  font-weight: 600;
+  border-radius: 8px;
+  padding: 9px 13px;
+  white-space: nowrap;
+}
+.mini button:disabled {
+  opacity: 0.55;
+}
+.mini :focus-visible {
+  outline: 2px solid var(--action);
+  outline-offset: -2px;
+}
+.mini input {
+  min-width: 0;
+  color: inherit;
+}
+.mini ::placeholder {
+  color: var(--muted);
+}
+.mini ::selection {
+  color: #fff;
+  background: #5354c6;
+}
+.explorer {
+  display: grid;
+  grid-template-rows: auto minmax(245px, 1fr) auto;
+}
+.node-map {
+  position: relative;
+  background-color: var(--base);
+  background-image: radial-gradient(var(--edge) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+.node-map > svg {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+}
+.node-map line {
+  stroke: var(--muted);
+  opacity: 0.6;
+  stroke-width: 1.4px;
+  vector-effect: non-scaling-stroke;
+}
+.node-map line.lit {
+  stroke: var(--action);
+  opacity: 1;
+  stroke-width: 2.4px;
+  stroke-dasharray: 6 5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .node-map .lit {
+    animation: trace-edge 1.2s linear infinite;
+  }
+  @keyframes trace-edge {
+    to {
+      stroke-dashoffset: -22;
+    }
+  }
+}
+.node-map button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(34px, 7.5cqw, 62px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--muted);
+  box-shadow: 0 0 0 5px var(--base);
+  border-radius: 50%;
+  font-size: clamp(16px, 3cqw, 26px);
+}
+.node-map button[aria-pressed="true"],
+.node-map button:hover {
+  background: var(--wash);
+  color: var(--action);
+  border-color: var(--action);
+  box-shadow:
+    0 0 0 5px var(--wash),
+    0 0 24px #828dff47;
+}
+.node-map button span {
+  position: absolute;
+  top: calc(100% + 5px);
+  font-weight: 600;
+  font-size: clamp(10px, 1.5cqw, 13px);
+  background: var(--base);
+  border-radius: 3px;
+  padding: 0 3px;
+}
+.node-info {
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--edge);
+}
+.node-info p {
+  color: var(--muted);
+  font-size: 0.94em;
+}
+.flow {
+  --action: #126653;
+  --wash: #dcf5e9;
+  --bg: #f7f9fa;
+  --surface: white;
+}
+.dark .flow {
+  --action: #74dcc0;
+  --wash: #173b37;
+  --bg: #11191e;
+  --surface: #192429;
+  --edge: #2a393d;
+  --muted: #a4b6b9;
+}
+.flow header {
+  background: var(--surface);
+}
+.flow-body {
+  max-width: 1000px;
+  margin: auto;
+  padding: clamp(12px, 3.2cqw, 32px);
+}
+.pipeline {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(6px, 2cqw, 20px);
+}
+.pipeline button {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 5px;
+  text-align: left;
+  padding: 1em;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 11px;
+}
+.pipeline button:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  width: clamp(6px, 2cqw, 20px);
+  height: 2px;
+  background: var(--edge);
+}
+.pipeline svg {
+  color: var(--action);
+  font-size: 1.5em;
+}
+.pipeline button strong {
+  grid-row: 1;
+  grid-column: 2;
+  font-size: 1.3em;
+}
+.pipeline button span {
+  grid-column: 1/-1;
+  color: var(--muted);
+  font-weight: 500;
+}
+.pipeline button[aria-pressed="true"],
+.pipeline button:hover {
+  border-color: var(--action);
+  background: var(--wash);
+}
+.flow form {
+  display: flex;
+  gap: 8px;
+  margin: 1.3em 0;
+}
+.flow input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.ticket-list {
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  border-radius: 12px;
+}
+.ticket {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 4em minmax(0, 1fr) 8em 10em;
+  gap: 1em;
+  padding: 1em 1.25em;
+}
+.ticket + .ticket {
+  border-top: 1px solid var(--edge);
+}
+.ticket small {
+  font-family: var(--font-mono), monospace;
+  color: var(--muted);
+}
+.ticket strong {
+  overflow-wrap: anywhere;
+  font-weight: 550;
+}
+.ticket span {
+  width: fit-content;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.ticket span:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.ticket [data-step="1"]:before {
+  background: #edac45;
+}
+.ticket [data-step="2"]:before {
+  background: #7d9afa;
+}
+.ticket [data-step="3"]:before {
+  background: #48bb99;
+}
+.ticket button,
+.all-tickets {
+  color: var(--action);
+  background: var(--wash);
+  border-radius: 7px;
+  padding: 0.58em;
+  font-size: 0.9em;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+}
+.all-tickets {
+  margin: 10px;
+}
+.chat {
+  display: flex;
+  position: relative;
+  overflow: hidden;
+  --surface: #f1f2f5;
+  --edge: #dbdee5;
+  --action: #4c51cc;
+}
+.dark .chat {
+  --bg: #313338;
+  --base: #1e1f22;
+  --surface: #2b2d31;
+  --edge: #222427;
+  --muted: #b5bac1;
+  --action: #a9b5ff;
+  --wash: #404249;
+  --ink-app: #f2f3f5;
+}
+.servers {
+  background: var(--base);
+  width: 64px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 18px;
+  padding-top: 12px;
+}
+.servers > svg,
+.servers > span {
+  display: grid;
+  place-items: center;
+  background: #5865f2;
+  border-radius: 15px;
+  color: white;
+  width: 42px;
+  height: 42px;
+  font-weight: 700;
+}
+.servers > svg {
+  background: var(--surface);
+  color: var(--ink-app);
+  padding: 11px;
+  border-radius: 50%;
+}
+.channels,
+.members {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  width: clamp(148px, 21cqw, 216px);
+  flex: none;
+}
+.chat header {
+  padding-inline: 14px;
+  gap: 6px;
+  flex: none;
+}
+.channels header svg,
+.chat header button:last-child {
+  margin-left: auto;
+}
+.chat header > svg {
+  color: var(--muted);
+}
+.chat small {
+  padding: 22px 12px 6px;
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+}
+.channels button,
+.account,
+.members div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  margin: 1px 7px;
+  color: var(--muted);
+  font-weight: 500;
+  border-radius: 5px;
+}
+.channels button:is(:hover, [aria-pressed="true"]) {
+  background: var(--wash);
+  color: var(--ink-app);
+}
+.channels button svg {
+  font-size: 1.3em;
+}
+.account {
+  margin: auto 0 0;
+  background: var(--base);
+  padding: 10px;
+}
+.conversation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+.conversation header button {
+  padding: 7px;
+  font-size: 18px;
+}
+.thread {
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px;
+  scrollbar-width: thin;
+  overflow-wrap: anywhere;
+}
+.thread h2 {
+  font-size: clamp(17px, 2.8cqw, 26px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+.thread > p {
+  color: var(--muted);
+  font-size: 0.9em;
+  padding-bottom: 1.25em;
+  border-bottom: 1px solid var(--edge);
+}
+.thread article {
+  display: flex;
+  gap: 11px;
+  margin-top: 16px;
+}
+.thread article > div {
+  min-width: 0;
+}
+.thread time {
+  font-size: 0.78em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.thread strong {
+  color: var(--action);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  background: #5865f2;
+  color: white;
+  font-weight: 700;
+  border-radius: 50%;
+  width: 2.55em;
+  height: 2.55em;
+  position: relative;
+  flex: none;
+}
+.avatar[data-by="1"] {
+  background: #af4c74;
+}
+.avatar[data-by="2"] {
+  background: #127e83;
+}
+.avatar[data-by="3"] {
+  background: #7854bd;
+}
+.members .avatar:after,
+.account .avatar:after {
+  content: "";
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: #23a559;
+}
+.chat form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 14px 14px;
+  background: var(--wash);
+  border-radius: 9px;
+  padding-left: 14px;
+}
+.chat form input {
+  flex: 1;
+  background: transparent;
+  padding: 12px 0;
+}
+.chat form button {
+  padding: 13px;
+  font-size: 18px;
+  color: var(--action);
+}
+.chat-menu {
+  display: none;
+}
+@container (width < 740px) {
+  .members,
+  .conversation header button:last-child {
+    display: none;
+  }
+}
+@container (width < 560px) {
+  .servers,
+  .channels,
+  .mini header small {
+    display: none;
+  }
+  .chat-menu {
+    display: block;
+  }
+  .chat[data-open="true"] .channels {
+    display: flex;
+    position: absolute;
+    z-index: 2;
+    inset: 46px auto 0 0;
+    width: min(82%, 220px);
+    box-shadow: 12px 16px 30px #0004;
+  }
+  .chat header {
+    height: 46px;
+  }
+  .thread {
+    padding: 12px;
+  }
+  .chat form {
+    margin: 0 9px 8px;
+  }
+  .pipeline {
+    grid-template-columns: 1fr 1fr;
+  }
+  .pipeline button {
+    padding: 8px;
+    gap: 2px;
+  }
+  .pipeline button:nth-child(2):after {
+    display: none;
+  }
+  .ticket {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 10px;
+  }
+  .ticket strong {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .ticket small {
+    display: none;
+  }
+  .node-info {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 12px;
+  }
+  .node-map button:last-child {
+    margin-left: -5px;
+  }
+  .explorer {
+    grid-template-rows: auto minmax(250px, 1fr) auto;
+  }
+}

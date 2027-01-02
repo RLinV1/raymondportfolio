@@ -23,6 +23,8 @@ export function Model({ name, children }: { name: ModelName; children?: ReactNod
       pending = true;
       try {
         const img = host.querySelector("img");
+        // The carousel can bring a lazy image into view before its request starts.
+        if (img && !img.complete) img.loading = "eager";
         const [{ mountModel }] = await Promise.all([import("./modelRenderer"), img?.decode()]);
         if (!disposed && !reduced.matches && visible) release = mountModel(host, name, img ?? undefined);
       } catch {

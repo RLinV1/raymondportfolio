@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useTheme } from "next-themes";
 import { useEffect, useRef, useState } from "react";
 import {
   FiArrowUpRight,
@@ -116,6 +117,7 @@ export default function ProjectDesktop({
   onClose: () => void;
 }) {
   const display = useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(() => projects.findIndex((p) => p.title === initial));
   const [phone, setPhone] = useState(() => matchMedia("(max-width: 640px)").matches);
@@ -194,7 +196,7 @@ export default function ProjectDesktop({
           className="hardware"
           data-phone={phone}
           data-max={max}
-          data-dark={tab !== "demo" || ["HireCode", "Plutus"].includes(project.title)}
+          data-dark={resolvedTheme === "dark"}
         >
           {!phone && !max && <Monitor />}
           {phone && !max && (

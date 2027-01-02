@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { FiBookmark, FiCheck, FiChevronDown, FiSliders, FiTrash2 } from "react-icons/fi";
+import { FiFileText, FiBookmark, FiCheck, FiChevronDown, FiSliders, FiTrash2 } from "react-icons/fi";
 
 const jobs = [
   {
@@ -46,7 +46,7 @@ function JobDetails({ job }: { job: (typeof jobs)[number] }) {
 export function HireLoop() {
   const [skills, setSkills] = useState(["React", "TypeScript", "Python"]);
   const [editing, setEditing] = useState(false);
-  const [tracker, setTracker] = useState(false);
+  const [tab, setTab] = useState<"resume" | "matches" | "tracker">("resume");
   const [saved, setSaved] = useState<Record<string, Stage>>({});
   const [target, setTarget] = useState<Stage | null>(null);
   const dragging = useRef<string | null>(null);
@@ -74,14 +74,54 @@ export function HireLoop() {
   return (
     <div className="hireloop">
       <div className="hire-tabs">
-        <button aria-pressed={!tracker} onClick={() => setTracker(false)}>
+        <button aria-pressed={tab === "resume"} onClick={() => setTab("resume")}>
+          Résumé
+        </button>
+        <button aria-pressed={tab === "matches"} onClick={() => setTab("matches")}>
           Matches
         </button>
-        <button aria-pressed={tracker} onClick={() => setTracker(true)}>
+        <button aria-pressed={tab === "tracker"} onClick={() => setTab("tracker")}>
           Tracker ({count})
         </button>
       </div>
-      {tracker ? (
+      {tab === "resume" ? (
+        <div className="resume-preview">
+          <div>
+            <h2>Upload your resume</h2>
+            <p>Try a sample résumé to find matching roles. You can edit the skills before saving a job.</p>
+            <button
+              onClick={() => {
+                setTab("matches");
+                setEditing(true);
+              }}
+            >
+              <FiFileText />
+              Use sample résumé
+            </button>
+          </div>
+          <div className="resume-scan" aria-hidden="true">
+            <div>
+              <strong>Daniel Okafor</strong>
+              <small>Software engineer</small>
+              {["Education", "Experience", "Skills"].map((s, i) => (
+                <div key={s}>
+                  <b>
+                    {s} <FiCheck />
+                  </b>
+                  {i === 2 ? (
+                    <small>{skills.join(" · ")}</small>
+                  ) : (
+                    <>
+                      <i />
+                      <i />
+                    </>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : tab === "tracker" ? (
         <>
           <h2>My applications</h2>
           {!count && <p>Bookmark a match to track it here.</p>}
@@ -193,7 +233,7 @@ export function HireLoop() {
                 aria-label={(saved[job.role] ? "View in tracker" : "Save job") + " · " + job.role}
                 title={saved[job.role] ? "View in tracker" : "Save job"}
                 onClick={() =>
-                  saved[job.role] ? setTracker(true) : setSaved({ ...saved, [job.role]: "Saved" })
+                  saved[job.role] ? setTab("tracker") : setSaved({ ...saved, [job.role]: "Saved" })
                 }
               >
                 <FiBookmark fill={saved[job.role] ? "currentColor" : "none"} />
